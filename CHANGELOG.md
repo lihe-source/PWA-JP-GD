@@ -1,3 +1,12 @@
+# V1.6.4 — 2026-11-30
+
+- 五十音讀音與手寫新增固定題數混合練習。可選 30、50、70、100 題，兩種假名各自勾選行別，包含濁音及半濁音。題數與行別分模式記憶，支援原有偏好備份與還原。
+- 混合讀音答錯即顯示訂正，不增加題數。手寫可按原範圍重新抽題。原有逐字重複與相似字形模式沿用錯題補練或原本的手寫重複設定。
+- 答對及答錯採用兩個可離線播放的短音檔，媒體播放失敗時改用 Web Audio。手寫有效評分依原有 80 分門檻播放對應回饋。
+- 主要修改為 app.js、kana-data.js、ui-runtime.js、settings-vault.js、style.css、sw.js；新增 answer-correct.wav、answer-wrong.wav。同步更新前端版本、快取、說明及回歸測試。提醒 Worker、D1 及 IndexedDB schema 沿用原版。
+
+- 本版完整異動檔名：`ARCHITECTURE.md`、`CHANGELOG.md`、`README.md`、`answer-correct.wav`、`answer-wrong.wav`、`app.js`、`background-jobs.js`、`daily-learning.js`、`data-worker.js`、`gemini-client.js`、`index.html`、`kana-data.js`、`kana-reading.js`、`learning-sync.js`、`manifest.json`、`package-lock.json`、`package.json`、`settings-vault.js`、`similar-kana.js`、`storage-status-ui.js`、`storage.js`、`style.css`、`sw.js`、`test-handwriting-performance.mjs`、`test-kana-reading.mjs`、`test-release-integration.mjs`、`test-settings-preservation.mjs`、`test-settings-vault.mjs`、`test-voiced-kana.mjs`、`ui-runtime.js`、`version.json`、`word-reading.js`。
+
 # V1.6.3 — 2026-11-28
 
 - 手機導覽的圖示和文字一起反白，按鈕至少 48 點高。列底保留 16 點與系統安全區兩者中的較大值，供 Home 手勢使用。

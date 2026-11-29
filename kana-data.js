@@ -1,4 +1,4 @@
-import { KANA_STROKES } from './kana-strokes.js?v=V1_6_3';
+import { KANA_STROKES } from './kana-strokes.js?v=V1_6_4';
 
 export const KANA_SCRIPTS = Object.freeze({
   HIRAGANA: 'hiragana',
@@ -128,4 +128,42 @@ export function buildRepeatedKanaPractice(items, repeat = 1, random = Math.rando
 export function kanaRowGroupHeading(id) {
   const label = { a: '清音', ga: '濁音', pa: '半濁音' }[id];
   return label ? `<span class="kana-row-group-title">${label}</span>` : '';
+}
+
+export const MIXED_KANA_COUNTS = Object.freeze([30, 50, 70, 100]);
+
+export function normalizeMixedPractice(settings = {}) {
+  const rowsFor = script => {
+    const rows = settings.mixedRows?.[script];
+    return KANA_ROWS.filter(row => Array.isArray(rows) && rows.includes(row.id)).map(row => row.id);
+  };
+  return {
+    questionMode: settings.questionMode === 'mixed' ? 'mixed' : 'repeat',
+    mixedCount: MIXED_KANA_COUNTS.includes(settings.mixedCount) ? settings.mixedCount : 30,
+    mixedRows: { hiragana: rowsFor('hiragana'), katakana: rowsFor('katakana') }
+  };
+}
+
+export function mixedKanaPool(rows) {
+  return BASIC_KANA.filter(kana => rows?.[kana.script]?.includes(kana.row));
+}
+
+export function buildMixedKanaPractice(pool, count, random = Math.random) {
+  if (!pool.length || !MIXED_KANA_COUNTS.includes(count)) return [];
+  const questions = [];
+  while (questions.length < count) {
+    const round = shuffleKana(pool, random);
+    if (round.length > 1 && round[0].id === questions.at(-1)?.id) {
+      const swap = 1 + Math.floor(random() * (round.length - 1));
+      [round[0], round[swap]] = [round[swap], round[0]];
+    }
+    const take = Math.min(round.length, count - questions.length);
+    // For a short session drawn from a large pool, include both selected scripts.
+    if (!questions.length && take < round.length && round.slice(0, take).every(item => item.script === round[0].script)) {
+      const other = round.slice(take).find(item => item.script !== round[0].script);
+      if (other) round[take - 1] = other;
+    }
+    questions.push(...round.slice(0, take));
+  }
+  return questions;
 }

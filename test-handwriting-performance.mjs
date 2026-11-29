@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 import { uiIcon } from './ui-runtime.js';
+import { buildMixedKanaPractice, mixedKanaPool } from './kana-data.js';
 
 class MockContext {
   constructor() { this.fullPaints = 0; this.segmentPaints = 0; this.contacts = 0; }
@@ -55,8 +56,9 @@ test('50 questions score inline without navigation, DOM replacement, scroll or c
   };
   document.getElementById = id => id === 'kana-writing-canvas' ? canvas : element(id);
   const container = { innerHTML: '', querySelector: element };
-  const said = [], recorded = [];
+  const said = [], recorded = [], cues = [];
   const context = { Views: {}, document, HandwritingEngine, escapeHTML: String, uiIcon,
+    Sound: { playCorrect: () => cues.push('correct'), playWrong: () => cues.push('wrong') },
     TTS: { stop() {}, speakKana: ch => said.push(ch) },
     KanaProgress: { recordAttempt: ch => recorded.push(ch.character) },
     GDrive: { scheduleStudyStreakSync() {} },
@@ -114,6 +116,8 @@ test('50 questions score inline without navigation, DOM replacement, scroll or c
     assert.equal(recorded.at(-1), String(i));
     assert.equal(view.state.results.length, i+1);
     assert.equal(recorded.length, i+1, 'duplicate scoring is ignored');
+    assert.equal(cues.length, i+1);
+    assert.equal(cues[i], view.state.results[i].score >= 80 ? 'correct' : 'wrong');
     assert.equal(completed, false, 'last score remains visible until the user exits');
     if(i===49) {
       assert.match(element('kana-score-feedback').textContent, /五十音手寫完成（50 題）/);
@@ -135,7 +139,7 @@ test('50 questions score inline without navigation, DOM replacement, scroll or c
 
 test('finished handwriting opens a summary with every score and replay controls', async () => {
   const context = { Views: {}, document: { getElementById: () => null }, escapeHTML: String,
-    Router: {}, buildRepeatedKanaPractice: (items, repeat) => Array.from({ length: repeat }, () => items).flat() };
+    Router: {}, buildMixedKanaPractice, mixedKanaPool, buildRepeatedKanaPractice: (items, repeat) => Array.from({ length: repeat }, () => items).flat() };
   const source = readFileSync(new URL('./app.js', import.meta.url), 'utf8');
   vm.runInNewContext(source.slice(source.indexOf('Views.kanaPractice ='), source.indexOf('Views.kanaReadingPractice =')), context);
   const view = context.Views.kanaPractice;
@@ -169,6 +173,13 @@ test('finished handwriting opens a summary with every score and replay controls'
   controls.get('kana-result-retry').listeners.click();
   assert.equal(container.innerHTML, 'WRITER');
   assert.equal(view.state.results.length, 0);
+  Object.assign(view.state, {
+    questionMode: 'mixed', mixedCount: 30, mixedRows: { hiragana: ['ka'], katakana: ['ga'] }
+  });
+  controls.get('kana-result-retry').listeners.click();
+  assert.equal(view.state.items.length, 30);
+  assert.equal(new Set(view.state.items.map(item => item.id)).size, 10);
+  assert.ok(view.state.items.every(item => view.state.mixedRows[item.script].includes(item.row)));
 });
 
 test('ink is drawn immediately even when animation frames never run', async () => {

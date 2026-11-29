@@ -1,46 +1,48 @@
 const CACHE_PREFIX = 'Japanese-PWA-';
-const CACHE_NAME = 'Japanese-PWA-V1_6_3';
+const CACHE_NAME = 'Japanese-PWA-V1_6_4';
 const APP_SHELL = [
-  './similar-kana.js?v=V1_6_3',
-  './cloud-runtime.js?v=V1_6_3',
-  './collection-store.js?v=V1_6_3',
-  './settings-vault.js?v=V1_6_3',
-  './interaction-runtime.js?v=V1_6_3',
-  './gemini-client.js?v=V1_6_3',
-  './ui-runtime.js?v=V1_6_3',
-  './background-jobs.js?v=V1_6_3',
-  './data-worker.js?v=V1_6_3',
-  './learning-sync.js?v=V1_6_3',
-  './practice-lifecycle.js?v=V1_6_3',
-  './storage-status-ui.js?v=V1_6_3',
+  './answer-correct.wav?v=V1_6_4',
+  './answer-wrong.wav?v=V1_6_4',
+  './similar-kana.js?v=V1_6_4',
+  './cloud-runtime.js?v=V1_6_4',
+  './collection-store.js?v=V1_6_4',
+  './settings-vault.js?v=V1_6_4',
+  './interaction-runtime.js?v=V1_6_4',
+  './gemini-client.js?v=V1_6_4',
+  './ui-runtime.js?v=V1_6_4',
+  './background-jobs.js?v=V1_6_4',
+  './data-worker.js?v=V1_6_4',
+  './learning-sync.js?v=V1_6_4',
+  './practice-lifecycle.js?v=V1_6_4',
+  './storage-status-ui.js?v=V1_6_4',
   './',
   './index.html',
-  './style.css?v=V1_6_3',
-  './app.js?v=V1_6_3',
-  './manifest.json?v=V1_6_3',
+  './style.css?v=V1_6_4',
+  './app.js?v=V1_6_4',
+  './manifest.json?v=V1_6_4',
   './version.json',
-  './storage.js?v=V1_6_3',
-  './backup-schema.js?v=V1_6_3',
-  './study-streak.js?v=V1_6_3',
-  './japanese-learning.js?v=V1_6_3',
-  './kana-data.js?v=V1_6_3',
-  './kana-strokes.js?v=V1_6_3',
-  './handwriting-engine.js?v=V1_6_3',
-  './version-manager.js?v=V1_6_3',
-  './chart-renderer.js?v=V1_6_3',
-  './push-config.js?v=V1_6_3',
-  './reminder-manager.js?v=V1_6_3',
-  './daily-learning.js?v=V1_6_3',
-  './kana-reading.js?v=V1_6_3',
-  './word-reading.js?v=V1_6_3',
+  './storage.js?v=V1_6_4',
+  './backup-schema.js?v=V1_6_4',
+  './study-streak.js?v=V1_6_4',
+  './japanese-learning.js?v=V1_6_4',
+  './kana-data.js?v=V1_6_4',
+  './kana-strokes.js?v=V1_6_4',
+  './handwriting-engine.js?v=V1_6_4',
+  './version-manager.js?v=V1_6_4',
+  './chart-renderer.js?v=V1_6_4',
+  './push-config.js?v=V1_6_4',
+  './reminder-manager.js?v=V1_6_4',
+  './daily-learning.js?v=V1_6_4',
+  './kana-reading.js?v=V1_6_4',
+  './word-reading.js?v=V1_6_4',
   './jszip.min.js?v=3_10_1',
-  './favicon-32.png?v=V1_6_3',
-  './apple-touch-icon.png?v=V1_6_3',
-  './icon-maskable-512.png?v=V1_6_3',
+  './favicon-32.png?v=V1_6_4',
+  './apple-touch-icon.png?v=V1_6_4',
+  './icon-maskable-512.png?v=V1_6_4',
   './icon-192.png',
   './icon-512.png',
-  './icon-192.png?v=V1_6_3',
-  './icon-512.png?v=V1_6_3'
+  './icon-192.png?v=V1_6_4',
+  './icon-512.png?v=V1_6_4'
 ];
 
 function inAppScope(url) {
@@ -124,6 +126,25 @@ async function cacheFirst(request) {
   return response;
 }
 
+// Media elements can request byte ranges even for short offline sounds.
+async function answerAudio(request) {
+  const response = await cacheFirst(new Request(request.url));
+  const range = request.headers.get('Range');
+  if (!range || !response.ok) return response;
+  const bytes = await response.arrayBuffer();
+  const match = /^bytes=(\d*)-(\d*)$/.exec(range);
+  const size = bytes.byteLength;
+  const start = match?.[1] ? Number(match[1]) : Math.max(0, size - Number(match?.[2]));
+  const end = match?.[1] && match[2] ? Math.min(Number(match[2]), size - 1) : size - 1;
+  if (!match || !(match[1] || match[2]) || start > end || start >= size) {
+    return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${size}` } });
+  }
+  return new Response(bytes.slice(start, end + 1), { status: 206, headers: {
+    'Content-Type': 'audio/wav', 'Accept-Ranges': 'bytes', 'Content-Length': String(end - start + 1),
+    'Content-Range': `bytes ${start}-${end}/${size}`
+  } });
+}
+
 self.addEventListener('push', event => {
   let payload = {};
   try { payload = event.data?.json() || {}; }
@@ -165,6 +186,10 @@ self.addEventListener('fetch', event => {
   if (url.origin !== self.location.origin) return;
 
   if (!inAppScope(url.href)) return;
+  if (/\/answer-(correct|wrong)\.wav$/.test(url.pathname)) {
+    event.respondWith(answerAudio(event.request));
+    return;
+  }
   if (url.pathname.endsWith('/version.json')) {
     // A cached manifest cannot establish what is deployed now.
     event.respondWith(fetch(event.request, { cache: 'no-store' }).catch(() => Response.error()));

@@ -104,3 +104,56 @@ test('all correct retains original total', () => {
   s.submit('a'); s.advance(); s.submit('a'); s.advance();
   assert.equal(s.finished, true); assert.equal(s.view.state.items.length, 2);
 });
+
+test('fixed-count mixed reading ends on the selected total even on a wrong final answer', () => {
+  const session = readingSession(['し', 'パ']);
+  session.view.state.questionMode = 'mixed';
+  session.submit('zz');
+  assert.match(session.elements.get('kana-reading-feedback').innerHTML, /shi/);
+  assert.doesNotMatch(session.elements.get('kana-reading-feedback').innerHTML, /追加補練/);
+  session.submit('zz');
+  session.advance();
+  assert.equal(session.finished, true);
+  assert.equal(session.records.length, 2);
+  assert.equal(session.view.state.items.length, 2);
+});
+
+function answerSoundHarness(play) {
+  const source = readFileSync(new URL('./app.js', import.meta.url), 'utf8');
+  const files = [];
+  class Player {
+    set src(url) { this.url = url; files.push(new URL(url).pathname.split('/').pop()); }
+    play() { return play(this.url); }
+    pause() {}
+  }
+  const context = { window: { Audio: Player }, Audio: Player, URL, navigator: {}, document: { baseURI: 'https://example.test/app/' },
+    APP_VERSION: 'test', setTimeout, clearTimeout };
+  vm.runInNewContext(source.slice(source.indexOf('const Sound ='), source.indexOf('// Prime/resume Web Audio')) + '\nthis.sound = Sound;',context);
+  let synthesized = 0;
+  context.sound._withCtx = (_fn, _label, current) => { if (current()) synthesized++; return Promise.resolve(true); };
+  return { sound: context.sound, files, get synthesized() { return synthesized; } };
+}
+
+test('two media cues are reused and unavailable or stalled media falls back to synthesis', async () => {
+  const h = answerSoundHarness(url => url.includes('correct') ? Promise.resolve() : Promise.reject(Error('unavailable')));
+  assert.ok(await h.sound.playCorrect());
+  assert.ok(await h.sound.playWrong());
+  assert.ok(await h.sound.playCorrect());
+  assert.deepEqual(h.files, ['answer-correct.wav','answer-wrong.wav']);
+  assert.equal(h.synthesized, 1);
+  const stalled = answerSoundHarness(() => new Promise(() => {}));
+  assert.ok(await stalled.sound.playWrong());
+  assert.equal(stalled.synthesized, 1);
+});
+
+test('a late rejected cue cannot play over the next answer', async () => {
+  let reject;
+  const h = answerSoundHarness(url => url.includes('wrong') ? new Promise((_, r) => { reject = r; }) : Promise.resolve());
+  const first = h.sound.playWrong();
+  const next = h.sound.playCorrect();
+  reject(Error('superseded'));
+  assert.ok(await next);
+  assert.equal(await first, false);
+  assert.equal(h.synthesized, 0);
+  assert.equal(h.sound.lastPlayed, '答對音效');
+});

@@ -82,3 +82,16 @@ test('selective settings restore changes only selected groups and keeps credenti
   assert.equal(selected.ttsEnabled,current.ttsEnabled);
   assert.throws(()=>selectSettings(current,incoming,['unknown']),/UNKNOWN_SETTINGS_GROUP/);
 });
+
+test('old and new kana settings validate and mixed practice settings survive encrypted restore', async () => {
+  const original = fixture();
+  assert.deepEqual(validateSettings(original), original);
+  const mixed = { questionMode:'mixed', mixedCount:100, mixedRows:{ hiragana:['a'], katakana:['ga','pa'] } };
+  const prefs = JSON.parse(original.kanaReadingPreferencesV1);
+  original.kanaReadingPreferencesV1 = JSON.stringify({ ...prefs, ...mixed });
+  const restored = await decryptSettings(await encryptSettings(original, password), password);
+  assert.deepEqual(restored.settings, original);
+  for (const patch of [{mixedCount:31}, {mixedRows:{hiragana:['unknown'],katakana:[]}}]) {
+    assert.throws(() => validateSettings({ ...original, kanaReadingPreferencesV1:JSON.stringify({...prefs,...mixed,...patch}) }));
+  }
+});

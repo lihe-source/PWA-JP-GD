@@ -34,8 +34,8 @@ test('voiced row labels change with the selected script and retain separate grou
   assert.equal(kanaRowLabel('pa','both'), 'ぱ／パ行');
   assert.match(kanaRowGroupHeading('ga'), /濁音/);
   assert.match(kanaRowGroupHeading('pa'), /半濁音/);
-  for (const attr of ['data-kana-row','data-reading-row','data-word-row','data-learning-row']) assert.ok(app.includes(attr));
-  assert.equal((app.match(/kanaRowGroupHeading\(row.id\)/g) || []).length, 4);
+  for (const attr of ['data-kana-row','data-reading-row','data-word-row','data-learning-row','data-mixed-row']) assert.ok(app.includes(attr));
+  assert.equal((app.match(/kanaRowGroupHeading\(row.id\)/g) || []).length, 5);
 });
 
 test('selected voiced kana repeat continuously with exact counts and no adjacent duplicate', () => {
@@ -88,16 +88,18 @@ test('daily recommendation script pools do not borrow voiced rows and cache sche
 test('all three practice preferences survive full backup and restore with voiced rows', () => {
   const data = new Map();
   const context = { AppStorage:{getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)},
-    KANA_ROWS,KANA_REPEAT_OPTIONS,normalizeWordReadingPreferences,normalizeDailyLearningPreferences,
+    KANA_ROWS,KANA_REPEAT_OPTIONS,normalizeMixedPractice,normalizeWordReadingPreferences,normalizeDailyLearningPreferences,
     DAILY_LEARNING_SOURCES:{DATABASE:'database',LEVEL:'level'},STUDY_DAYS_CSV_HEADER:'date,type',
     JAPANESE_DEFAULTS:{jlptLevel:'N5'} };
   vm.runInNewContext(app.slice(app.indexOf('const DB = {'), app.indexOf('\nfunction getOrCreateJapaneseDeviceId()'))+'\nthis.db = DB;',context);
   const db=context.db;
-  db.saveKanaPracticePreferences({script:'katakana',rows:['ga','pa'],repeat:3});
+  db.saveKanaPracticePreferences({script:'katakana',rows:['ga','pa'],repeat:3,questionMode:'mixed',mixedRows:{hiragana:['ka'],katakana:['ga']},mixedCount:70});
   db.saveKanaReadingPreferences({script:'both',rows:['da','za'],repeat:5});
   db.saveWordReadingPreferences({script:'hiragana',rows:['ba','pa'],count:10});
   db.saveDailyLearningPreferences({source:'level',scriptRows:{hiragana:['ga'],katakana:['pa']}});
   const bundle=JSON.parse(JSON.stringify(db.getPracticePreferenceBundle()));
+  assert.equal(bundle.kanaPractice.mixedCount, 70);
+  assert.deepEqual(bundle.kanaPractice.mixedRows, {hiragana:['ka'],katakana:['ga']});
   const backup=BackupSchema.attach({preferences:[{practice:bundle}]});
   data.clear();
   db.applyPracticePreferenceBundle(JSON.parse(JSON.stringify(backup)).preferences[0].practice);
@@ -117,4 +119,39 @@ test('voiced handwriting, kana and word records survive cloud merge without dupl
   assert.equal(merged.kanaReadingHistory[0].row,'ga');
   assert.equal(merged.wordReadingHistory[0].answer,'baba');
   assert.equal(reading.getSummary().correct,1);
+});
+
+import { MIXED_KANA_COUNTS, buildMixedKanaPractice, mixedKanaPool, normalizeMixedPractice } from './kana-data.js';
+
+test('fixed counts use only the independent row selections, exhaust the pool and avoid adjacent repeats', () => {
+  const rows = { hiragana: ['a'], katakana: ['ga', 'pa'] };
+  const pool = mixedKanaPool(rows);
+  assert.equal(pool.length, 15);
+  assert.ok(pool.every(kana => rows[kana.script].includes(kana.row)));
+  assert.equal(mixedKanaPool({ hiragana: [], katakana: [] }).length, 0);
+  for (const count of MIXED_KANA_COUNTS) {
+    for (let run = 0; run < 40; run++) {
+      const queue = buildMixedKanaPractice(pool, count);
+      assert.equal(queue.length, count);
+      assert.ok(queue.every((kana, i) => pool.includes(kana) && kana !== queue[i - 1]));
+      for (let start = 0; start < count; start += pool.length) {
+        const round = queue.slice(start, start + pool.length);
+        assert.equal(new Set(round).size, round.length);
+      }
+    }
+    assert.equal(buildMixedKanaPractice([], count).length, 0);
+  }
+});
+
+test('legacy preferences retain repeated mode and fixed mode permits one script or a large pool', () => {
+  assert.equal(normalizeMixedPractice({script:'both'}).questionMode, 'repeat');
+  const saved = normalizeMixedPractice({questionMode:'mixed', mixedCount:70, mixedRows:{hiragana:['ga','ga','unknown'],katakana:[]}});
+  assert.deepEqual(saved.mixedRows,{hiragana:['ga'],katakana:[]});
+  assert.ok(buildMixedKanaPractice(mixedKanaPool(saved.mixedRows),70).every(item => item.script === 'hiragana'));
+  const broadPool = [...getKanaSet({script:'hiragana'}), ...getKanaSet({script:'katakana',rows:['ya']})];
+  for (const random of [() => 0, () => 0.9999, Math.random]) {
+    const queue = buildMixedKanaPractice(broadPool,30,random);
+    assert.equal(new Set(queue).size, 30);
+    assert.equal(new Set(queue.map(item => item.script)).size, 2);
+  }
 });

@@ -1,38 +1,38 @@
-import { SIMILAR_KANA_GROUPS, SMALL_TSU, similarKanaPool, similarKanaQuestions } from './similar-kana.js?v=V1_6_3';
-import { cloudError, driveReadFetch, sessionValue, setSessionValue, verifyDriveReceipt } from './cloud-runtime.js?v=V1_6_3';
-import { ViewWorkManager, preserveSettingsView, readArray, createToastController } from './interaction-runtime.js?v=V1_6_3';
-import { createGeminiClient } from './gemini-client.js?v=V1_6_3';
-import { BackgroundJobs } from './background-jobs.js?v=V1_6_3';
-import { readingProgress, readingFeedback, firstAttemptSummary, setupPracticeViewport, applyColorTheme, themePickerMarkup, createModalFocusManager, mountSettingsGroups, enhanceKeyboardOptions, uiIcon } from './ui-runtime.js?v=V1_6_3';
-import { mountSettingsVault, applySettings } from './settings-vault.js?v=V1_6_3';
+import { SIMILAR_KANA_GROUPS, SMALL_TSU, similarKanaPool, similarKanaQuestions } from './similar-kana.js?v=V1_6_4';
+import { cloudError, driveReadFetch, sessionValue, setSessionValue, verifyDriveReceipt } from './cloud-runtime.js?v=V1_6_4';
+import { ViewWorkManager, preserveSettingsView, readArray, createToastController } from './interaction-runtime.js?v=V1_6_4';
+import { createGeminiClient } from './gemini-client.js?v=V1_6_4';
+import { BackgroundJobs } from './background-jobs.js?v=V1_6_4';
+import { readingProgress, readingFeedback, firstAttemptSummary, setupPracticeViewport, applyColorTheme, themePickerMarkup, createModalFocusManager, mountSettingsGroups, enhanceKeyboardOptions, uiIcon } from './ui-runtime.js?v=V1_6_4';
+import { mountSettingsVault, applySettings } from './settings-vault.js?v=V1_6_4';
 let settingsVaultBusy = false;
-import { syncLearningState, mergeLearningStates, mergeDeletedRecords, escapeDriveQuery } from './learning-sync.js?v=V1_6_3';
-import { canUpdateApp, isPracticeActive } from './practice-lifecycle.js?v=V1_6_3';
-import { mountStorageStatus } from './storage-status-ui.js?v=V1_6_3';
+import { syncLearningState, mergeLearningStates, mergeDeletedRecords, escapeDriveQuery } from './learning-sync.js?v=V1_6_4';
+import { canUpdateApp, isPracticeActive } from './practice-lifecycle.js?v=V1_6_4';
+import { mountStorageStatus } from './storage-status-ui.js?v=V1_6_4';
 let StorageUI = null;
-import { AppStorage } from './storage.js?v=V1_6_3';
-import { BackupSchema, mergePracticeHistory } from './backup-schema.js?v=V1_6_3';
-import { VersionManager } from './version-manager.js?v=V1_6_3';
-import { TrendChart } from './chart-renderer.js?v=V1_6_3';
-import { PUSH_CONFIG } from './push-config.js?v=V1_6_3';
-import { ReminderManager, reminderErrorMessage } from './reminder-manager.js?v=V1_6_3';
-import { StudyStreakManager, STUDY_ACTIVITY_TYPES, STUDY_DAYS_CSV_HEADER, mergeStudyDays, dateKeyFor } from './study-streak.js?v=V1_6_3';
-import { JAPANESE_DEFAULTS, KanaProgressManager, buildKanaProgress, mergeHandwritingHistory, normalizeJapaneseAnswer, normalizeJapaneseWord, resolveWritingLayout } from './japanese-learning.js?v=V1_6_3';
-import { BASIC_KANA, KANA_REPEAT_OPTIONS, KANA_ROWS, kanaRowLabel, kanaRowGroupHeading, buildRepeatedKanaPractice, getKanaSet } from './kana-data.js?v=V1_6_3';
-import { HandwritingEngine } from './handwriting-engine.js?v=V1_6_3';
-import { DAILY_LEARNING_SOURCES, LEARNING_KANA_ROWS, dailyLearningSignature, normalizeDailyLearningPreferences, normalizeDailyVocabulary, parseDailyVocabularyResponse, parseGeneratedSentenceResponse, selectedLearningRowLabel, selectedLearningRows, selectedLearningPreferenceLabel, hiraganaToKatakana, splitTargetMatches, validateGeneratedSentence, validateStoredGeneratedSentence } from './daily-learning.js?v=V1_6_3';
-import { KanaReadingProgressManager, checkKanaReadingAnswer } from './kana-reading.js?v=V1_6_3';
-import { WordReadingProgressManager, WORD_READING_COUNTS, normalizeWordReadingPreferences, makeWordReadingPool, buildWordReadingQuestions, checkWordReadingAnswer } from './word-reading.js?v=V1_6_3';
+import { AppStorage } from './storage.js?v=V1_6_4';
+import { BackupSchema, mergePracticeHistory } from './backup-schema.js?v=V1_6_4';
+import { VersionManager } from './version-manager.js?v=V1_6_4';
+import { TrendChart } from './chart-renderer.js?v=V1_6_4';
+import { PUSH_CONFIG } from './push-config.js?v=V1_6_4';
+import { ReminderManager, reminderErrorMessage } from './reminder-manager.js?v=V1_6_4';
+import { StudyStreakManager, STUDY_ACTIVITY_TYPES, STUDY_DAYS_CSV_HEADER, mergeStudyDays, dateKeyFor } from './study-streak.js?v=V1_6_4';
+import { JAPANESE_DEFAULTS, KanaProgressManager, buildKanaProgress, mergeHandwritingHistory, normalizeJapaneseAnswer, normalizeJapaneseWord, resolveWritingLayout } from './japanese-learning.js?v=V1_6_4';
+import { BASIC_KANA, MIXED_KANA_COUNTS, buildMixedKanaPractice, mixedKanaPool, normalizeMixedPractice, KANA_REPEAT_OPTIONS, KANA_ROWS, kanaRowLabel, kanaRowGroupHeading, buildRepeatedKanaPractice, getKanaSet } from './kana-data.js?v=V1_6_4';
+import { HandwritingEngine } from './handwriting-engine.js?v=V1_6_4';
+import { DAILY_LEARNING_SOURCES, LEARNING_KANA_ROWS, dailyLearningSignature, normalizeDailyLearningPreferences, normalizeDailyVocabulary, parseDailyVocabularyResponse, parseGeneratedSentenceResponse, selectedLearningRowLabel, selectedLearningRows, selectedLearningPreferenceLabel, hiraganaToKatakana, splitTargetMatches, validateGeneratedSentence, validateStoredGeneratedSentence } from './daily-learning.js?v=V1_6_4';
+import { KanaReadingProgressManager, checkKanaReadingAnswer } from './kana-reading.js?v=V1_6_4';
+import { WordReadingProgressManager, WORD_READING_COUNTS, normalizeWordReadingPreferences, makeWordReadingPool, buildWordReadingQuestions, checkWordReadingAnswer } from './word-reading.js?v=V1_6_4';
 
 // ===========================
-// 日本語練習 PWA - app.js V1_6_3
-// V1.6.3：日文學習手帳介面
+// 日本語練習 PWA - app.js V1_6_4
+// V1.6.4：固定題數混合練習與作答音效
 // ===========================
 
 const ViewWork = new ViewWorkManager();
-const APP_VERSION = 'V1_6_3';
-const APP_DISPLAY_VERSION = 'V1.6.3';
-const APP_CACHE_VERSION = 'Japanese-PWA-V1_6_3';
+const APP_VERSION = 'V1_6_4';
+const APP_DISPLAY_VERSION = 'V1.6.4';
+const APP_CACHE_VERSION = 'Japanese-PWA-V1_6_4';
 const canActivateAppUpdate = () => canUpdateApp({
   document, router: Router, storage: AppStorage,
   cloudBusy: settingsVaultBusy || ViewWork.busy || BackgroundJobs.busy || !!GDrive._streakSyncPromise || !!GDrive._restoreInProgress || !!GDrive._uploadInProgress ||
@@ -43,7 +43,7 @@ const canActivateAppUpdate = () => canUpdateApp({
 const AppUpdater = new VersionManager({
   currentVersion: APP_VERSION,
   displayVersion: APP_DISPLAY_VERSION,
-  currentBuild: 2026112804,
+  currentBuild: 2026113001,
   cachePrefix: 'Japanese-PWA-',
   versionUrl: './version.json',
   storage: AppStorage,
@@ -66,9 +66,68 @@ const resumeAppUpdateWhenSafe = () => {
 const Sound = {
   ctx: null,
   _unlockPromise: null,
+  _answerPlayers: new Map(),
+  _answerToken: 0,
+  _activePlayer: null,
+  lastOutput: '',
   lastError: '',
   lastPlayed: '',
   lastPlayedAt: '',
+
+  _prepareAnswerPlayers() {
+    if (typeof window.Audio !== 'function' || this._answerPlayers.size) return;
+    for (const kind of ['correct', 'wrong']) {
+      const player = new Audio();
+      player.preload = 'auto';
+      player.src = new URL(`./answer-${kind}.wav?v=${APP_VERSION}`, document.baseURI).href;
+      this._answerPlayers.set(kind, player);
+    }
+  },
+
+  async _playAnswer(kind, label, synthesize) {
+    const token = ++this._answerToken;
+    const current = () => token === this._answerToken;
+    const expires = Date.now() + 1000;
+    let timer;
+    let player;
+    try {
+      this._configureAudioSession();
+      this._prepareAnswerPlayers();
+      this._activePlayer?.pause();
+      player = this._answerPlayers.get(kind);
+      this._activePlayer = player;
+      if (player) {
+        player.currentTime = 0;
+        // Call play inside the answer event. A suspended or stalled media route
+        // falls back once; a later answer supersedes any pending request.
+        const started = player.play();
+        const played = await Promise.race([
+          Promise.resolve(started).then(() => true),
+          new Promise(resolve => { timer = setTimeout(() => resolve(false), 350); })
+        ]);
+        if (!current()) return false;
+        if (played) {
+          this.lastPlayed = label;
+          this.lastOutput = '媒體音訊';
+          this.lastPlayedAt = new Date().toISOString();
+          this.lastError = '';
+          this._emitStatus();
+          return true;
+        }
+      }
+    } catch {
+      // Playback permission or media decoding can fail independently of Web Audio.
+    } finally { clearTimeout(timer); }
+    if (!current()) return false;
+    player?.pause();
+    // Bound resume as well: an interrupted context can remain pending in the background.
+    try {
+      return await Promise.race([
+        this._withCtx(synthesize, label, () => current() && Date.now() < expires),
+        new Promise(resolve => { timer = setTimeout(() => resolve(false), Math.max(0, expires - Date.now())); })
+      ]);
+    } finally { clearTimeout(timer); }
+  },
 
   _configureAudioSession() {
     // iOS uses an ambient session for Web Audio by default, which is muted by the
@@ -104,13 +163,14 @@ const Sound = {
   },
 
   getStatus() {
-    const supported = !!(window.AudioContext || window.webkitAudioContext);
+    const supported = !!(window.Audio || window.AudioContext || window.webkitAudioContext);
     const state = this.ctx?.state || (supported ? 'not-created' : 'unsupported');
     return {
       supported,
       state,
       audioSessionType: navigator.audioSession?.type || 'unavailable',
       lastError: this.lastError,
+      lastOutput: this.lastOutput,
       lastPlayed: this.lastPlayed,
       lastPlayedAt: this.lastPlayedAt
     };
@@ -120,6 +180,7 @@ const Sound = {
   // audio route without relying on speechSynthesis or an asynchronous timer.
   unlock() {
     try {
+      this._prepareAnswerPlayers();
       this._configureAudioSession();
       const ctx = this._getCtx();
       if (!ctx) return Promise.resolve(false);
@@ -169,15 +230,17 @@ const Sound = {
 
   // Keep the V6.6 synchronous fast path. When the context is already running,
   // the oscillator is scheduled immediately inside the user's input event.
-  _withCtx(fn, label) {
+  _withCtx(fn, label, current = () => true) {
     try {
       this._configureAudioSession();
       const ctx = this._getCtx();
       if (!ctx) return Promise.resolve(false);
 
       const play = () => {
+        if (!current()) return false;
         try {
           fn(ctx);
+          this.lastOutput = 'Web Audio';
           this.lastPlayed = label;
           this.lastPlayedAt = new Date().toISOString();
           this.lastError = '';
@@ -215,7 +278,7 @@ const Sound = {
   },
 
   playCorrect() {
-    return this._withCtx(ctx => {
+    return this._playAnswer('correct', '答對音效', ctx => {
       const o = ctx.createOscillator();
       const g = ctx.createGain();
       o.connect(g); g.connect(ctx.destination); o.type = 'sine';
@@ -225,11 +288,11 @@ const Sound = {
       g.gain.setValueAtTime(0.46, ctx.currentTime);
       g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
       o.start(ctx.currentTime); o.stop(ctx.currentTime + 0.5);
-    }, '答對音效');
+    });
   },
 
   playWrong() {
-    return this._withCtx(ctx => {
+    return this._playAnswer('wrong', '答錯音效', ctx => {
       const o = ctx.createOscillator();
       const g = ctx.createGain();
       o.connect(g); g.connect(ctx.destination); o.type = 'sawtooth';
@@ -238,7 +301,7 @@ const Sound = {
       g.gain.setValueAtTime(0.36, ctx.currentTime);
       g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.32);
       o.start(ctx.currentTime); o.stop(ctx.currentTime + 0.33);
-    }, '答錯音效');
+    });
   },
 
   // pct: 0-100 → tiered result fanfare
@@ -282,7 +345,7 @@ const Sound = {
 let lastQuizSoundPrimeAt = 0;
 const primeQuizSound = () => {
   // Keep the global listeners dormant outside spelling and kana-reading practice.
-  if (!document.querySelector('#quiz-ghost-input, #kana-reading-answer, #word-reading-answer')) return;
+  if (!document.querySelector('#quiz-ghost-input, #kana-reading-answer, #word-reading-answer, #kana-score-btn')) return;
   if (Sound.ctx?.state === 'running') return;
   const now = Date.now();
   if (now - lastQuizSoundPrimeAt < 750) return;
@@ -940,6 +1003,7 @@ const DB = {
     if (saved.row && validRows.has(saved.row) && !rows.length) rows = [saved.row];
     if (saved.row === 'all' || saved.rows?.includes?.('all') || !rows.length) rows = ['all'];
     return {
+      ...normalizeMixedPractice(saved),
       script: ['hiragana', 'katakana', 'both'].includes(saved.script) ? saved.script : 'hiragana',
       rows,
       mode: ['trace', 'copy', 'recall'].includes(saved.mode) ? saved.mode : 'trace',
@@ -959,6 +1023,7 @@ const DB = {
     let rows = Array.isArray(next.rows) ? [...new Set(next.rows.filter(row => validRows.has(row)))] : current.rows;
     if (next.rows?.includes?.('all') || !rows.length) rows = ['all'];
     const normalized = {
+      ...normalizeMixedPractice(next),
       script: ['hiragana', 'katakana', 'both'].includes(next.script) ? next.script : current.script,
       rows,
       mode: ['trace', 'copy', 'recall'].includes(next.mode) ? next.mode : current.mode,
@@ -980,6 +1045,7 @@ const DB = {
     let rows = Array.isArray(saved.rows) ? [...new Set(saved.rows.filter(row => validRows.has(row)))] : [];
     if (saved.rows?.includes?.('all') || !rows.length) rows = ['all'];
     return {
+      ...normalizeMixedPractice(saved),
       script: ['hiragana', 'katakana', 'both'].includes(saved.script) ? saved.script : 'hiragana',
       rows,
       repeat: KANA_REPEAT_OPTIONS.includes(Number(saved.repeat)) ? Number(saved.repeat) : 1
@@ -992,6 +1058,7 @@ const DB = {
     let rows = Array.isArray(next.rows) ? [...new Set(next.rows.filter(row => validRows.has(row)))] : current.rows;
     if (next.rows?.includes?.('all') || !rows.length) rows = ['all'];
     const normalized = {
+      ...normalizeMixedPractice(next),
       script: ['hiragana', 'katakana', 'both'].includes(next.script) ? next.script : current.script,
       rows,
       repeat: KANA_REPEAT_OPTIONS.includes(Number(next.repeat)) ? Number(next.repeat) : current.repeat
@@ -2647,7 +2714,7 @@ Views.home = {
     container.innerHTML = `
       <div class="home-dashboard">
         <header class="home-brand">
-          <div class="home-brand-name"><img src="icon-192.png?v=V1_6_3" width="40" height="40" alt=""><h1>日文練習</h1></div>
+          <div class="home-brand-name"><img src="icon-192.png?v=V1_6_4" width="40" height="40" alt=""><h1>日文練習</h1></div>
           <button type="button" class="home-account" data-nav="settings" aria-label="開啟帳號與設定">${uiIcon('settings')}<small>${APP_DISPLAY_VERSION}</small></button>
         </header>
         <section class="study-streak-card" aria-labelledby="study-streak-title">
@@ -3068,6 +3135,84 @@ function practiceRowSelection(rows, script) {
   if (rows.includes('all')) return `全部 ${KANA_ROWS.length} 行`;
   if (rows.length <= 3) return rows.map(row => kanaRowLabel(row, script)).join('、');
   return `已選 ${rows.length} 行`;
+}
+
+function mixedKanaSetupMarkup() {
+  const scriptPicker = (script, label) => `
+    <details class="kana-row-picker mixed-row-picker" data-mixed-script="${script}">
+      <summary><span>${label}</span><span class="kana-row-summary" data-mixed-summary></span></summary>
+      <div class="kana-row-grid" role="group" aria-label="${label}練習範圍">
+        <button class="kana-row-chip" type="button" data-mixed-row="all">全選</button>
+        ${KANA_ROWS.map(row => `${kanaRowGroupHeading(row.id)}<button class="kana-row-chip" type="button" data-mixed-row="${row.id}">${kanaRowLabel(row.id, script)}</button>`).join('')}
+      </div>
+    </details>`;
+  return `<div class="mixed-kana-setup">
+    <div class="option-label">出題方式</div>
+    <div class="question-mode-options" role="group" aria-label="出題方式">
+      <button class="chip" type="button" data-question-mode="repeat">逐字重複</button>
+      <button class="chip" type="button" data-question-mode="mixed">混合練習</button>
+    </div>
+    <div class="mixed-kana-fields" hidden>
+      <div class="option-label">練習題數</div>
+      <div class="mixed-count-options" role="group" aria-label="練習題數">
+        ${MIXED_KANA_COUNTS.map(count => `<button type="button" class="kana-repeat-chip" data-mixed-count="${count}">${count} 題</button>`).join('')}
+      </div>
+      <div class="option-label">假名範圍</div>
+      ${scriptPicker('hiragana', '平假名')}${scriptPicker('katakana', '片假名')}
+      <p class="mixed-kana-status" role="status"></p>
+    </div>
+  </div>`;
+}
+
+function bindMixedKanaSetup(container, state, persist, update) {
+  const root = container.querySelector('.mixed-kana-setup');
+  const legacy = container.querySelectorAll('[data-repeat-only]');
+  const mark = (button, selected) => {
+    button.classList.toggle('selected', selected);
+    button.setAttribute('aria-pressed', String(selected));
+  };
+  const paint = () => {
+    const mixed = state.questionMode === 'mixed';
+    root.querySelector('.mixed-kana-fields').hidden = !mixed;
+    legacy.forEach(element => { element.hidden = mixed; });
+    root.querySelectorAll('[data-question-mode]').forEach(button => mark(button, button.dataset.questionMode === state.questionMode));
+    root.querySelectorAll('[data-mixed-count]').forEach(button => mark(button, Number(button.dataset.mixedCount) === state.mixedCount));
+    root.querySelectorAll('[data-mixed-script]').forEach(group => {
+      const script = group.dataset.mixedScript;
+      const rows = state.mixedRows[script];
+      const all = rows.length === KANA_ROWS.length;
+      group.querySelector('[data-mixed-summary]').textContent = rows.length ? practiceRowSelection(all ? ['all'] : rows, script) : '未選取';
+      group.querySelectorAll('[data-mixed-row]').forEach(button => {
+        const row = button.dataset.mixedRow;
+        if (row === 'all') button.textContent = all ? '取消全選' : '全選';
+        mark(button, row === 'all' ? all : rows.includes(row));
+      });
+    });
+    const size = mixedKanaPool(state.mixedRows).length;
+    root.querySelector('.mixed-kana-status').textContent = size
+      ? `從 ${size} 個假名隨機出 ${state.mixedCount} 題` : '請至少選擇一行平假名或片假名。';
+  };
+  root.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    const { questionMode, mixedCount, mixedRow } = button.dataset;
+    let patch;
+    if (questionMode) patch = { questionMode };
+    else if (mixedCount) patch = { mixedCount: Number(mixedCount) };
+    else if (mixedRow) {
+      const script = button.closest('[data-mixed-script]').dataset.mixedScript;
+      const rows = state.mixedRows[script];
+      let selected;
+      if (mixedRow === 'all') selected = rows.length === KANA_ROWS.length ? [] : KANA_ROWS.map(row => row.id);
+      else selected = rows.includes(mixedRow) ? rows.filter(row => row !== mixedRow) : [...rows, mixedRow];
+      patch = { mixedRows: { ...state.mixedRows, [script]: selected } };
+    } else return;
+    Object.assign(state, patch);
+    persist(patch);
+    paint();
+    update();
+  });
+  paint();
 }
 
 function renderPracticeModeSelector(currentMode = 'quiz') {
@@ -3867,16 +4012,7 @@ Views.kanaPractice = {
   renderSetup(container) {
     Router.handwritingActive = false;
     document.documentElement.classList.add('kana-view-active');
-    const savedPreferences = DB.getKanaPracticePreferences();
-    this.state.script = savedPreferences.script;
-    this.state.rows = savedPreferences.rows;
-    this.state.mode = savedPreferences.mode;
-    this.state.repeat = savedPreferences.repeat;
-    this.state.weakOnly = savedPreferences.weakOnly;
-    this.state.layout = savedPreferences.layout;
-    this.state.autoSpeak = savedPreferences.autoSpeak;
-    this.state.inputMode = savedPreferences.inputMode;
-    this.state.diagnostics = savedPreferences.diagnostics;
+    Object.assign(this.state, DB.getKanaPracticePreferences());
     const summary = KanaProgress.getSummary();
     container.innerHTML = `
       <div class="kana-setup-page">
@@ -3885,7 +4021,7 @@ Views.kanaPractice = {
         <section class="kana-setup-card kana-setup-compact">
           <div class="kana-setup-heading">
             <div class="kana-setup-mark" aria-hidden="true">あ</div>
-            <div><h2>五十音手寫練習</h2><p>選擇假名後可設定每個字的重複次數，題目會隨機排列且相同假名不會相鄰。</p></div>
+            <div><h2>五十音手寫練習</h2><p>描紅、臨摹或看拼音默寫，可逐字重複或自訂題數混合練習。</p></div>
           </div>
           <div class="kana-summary-grid kana-summary-strip" aria-label="五十音練習摘要">
             <div><strong>${summary.practiced}</strong><span>已練</span></div>
@@ -3893,8 +4029,9 @@ Views.kanaPractice = {
             <div><strong>${summary.averageScore}</strong><span>均分</span></div>
             <div><strong>${summary.attempts}</strong><span>次數</span></div>
           </div>
+          ${mixedKanaSetupMarkup()}
           <div class="kana-setup-grid">
-            <div class="option-group kana-compact-group kana-script-group">
+            <div class="option-group kana-compact-group kana-script-group" data-repeat-only>
               <div class="option-label">假名類型</div>
               <div class="option-chips kana-option-chips kana-script-options">
                 <button class="chip ${this.state.script==='hiragana'?'selected':''}" data-kana-script="hiragana">平假名</button>
@@ -3902,7 +4039,7 @@ Views.kanaPractice = {
                 <button class="chip ${this.state.script==='both'?'selected':''}" data-kana-script="both">兩者混合</button>
               </div>
             </div>
-            <details class="option-group kana-compact-group kana-row-group kana-row-picker">
+            <details class="option-group kana-compact-group kana-row-group kana-row-picker" data-repeat-only>
               <summary><span>選擇假名行</span><span class="kana-row-summary" id="kana-row-summary"></span></summary>
               <div class="kana-row-grid" id="kana-row-grid" role="group" aria-label="選擇要練習的五十音行">
                 <button class="kana-row-chip ${this.state.rows.includes('all')?'selected':''}" type="button" data-kana-row="all" aria-pressed="${this.state.rows.includes('all')}">全部行</button>
@@ -3917,7 +4054,7 @@ Views.kanaPractice = {
                 <button class="kana-mode-option ${this.state.mode==='recall'?'selected':''}" data-kana-mode="recall"><b>默寫</b><span>看拼音回想</span></button>
               </div>
             </div>
-            <div class="option-group kana-compact-group kana-repeat-group">
+            <div class="option-group kana-compact-group kana-repeat-group" data-repeat-only>
               <div class="option-label">每個假名重複次數</div>
               <div class="kana-repeat-grid" role="group" aria-label="選擇每個假名的重複次數">
                 ${KANA_REPEAT_OPTIONS.map(value => `<button type="button" class="kana-repeat-chip ${value===this.state.repeat?'selected':''}" data-kana-repeat="${value}" aria-pressed="${value===this.state.repeat}">${value} 次</button>`).join('')}
@@ -3926,7 +4063,7 @@ Views.kanaPractice = {
             </div>
           </div>
           <details class="kana-advanced-settings">
-            <summary><b>更多設定</b><span>版面、弱項優先</span></summary>
+            <summary><b>更多設定</b><span>版面、發音與書寫工具</span></summary>
             <div class="kana-advanced-content">
               <div class="option-group kana-compact-group kana-layout-option-group">
                 <div class="option-label">書寫版面</div>
@@ -3938,7 +4075,7 @@ Views.kanaPractice = {
                 <div class="kana-layout-detected" id="kana-layout-detected">${this.state.layout === 'auto' ? this._layoutLabel() : '使用手動指定版面'}</div>
               </div>
               <label class="kana-weak-toggle"><input type="checkbox" id="kana-auto-speak" ${this.state.autoSpeak?'checked':''}><span>進入每一題時自動播放該假名發音</span></label>
-              <label class="kana-weak-toggle"><input type="checkbox" id="kana-weak-only" ${this.state.weakOnly?'checked':''}><span>優先練習尚未熟練的假名（最高分未達 80）</span></label>
+              <label class="kana-weak-toggle" data-repeat-only><input type="checkbox" id="kana-weak-only" ${this.state.weakOnly?'checked':''}><span>優先練習尚未熟練的假名（最高分未達 80）</span></label>
               <p class="kana-device-tip">iPad 建議橫向使用 Apple Pencil；偵測到 Pencil 後會暫時忽略手掌觸碰。</p>
               <label class="kana-device-tip" for="kana-input-mode">書寫工具</label>
               <select id="kana-input-mode" aria-label="書寫工具">
@@ -3956,6 +4093,7 @@ Views.kanaPractice = {
     bindPracticeModeSelector(container, 'kana');
     const persistPreferences = patch => DB.saveKanaPracticePreferences(patch);
     const getPracticePool = () => {
+      if (this.state.questionMode === 'mixed') return mixedKanaPool(this.state.mixedRows);
       let pool = getKanaSet({ script: this.state.script, rows: this.state.rows });
       if (this.state.weakOnly) {
         const weakKeys = KanaProgress.getWeakKeys();
@@ -3984,7 +4122,8 @@ Views.kanaPractice = {
       });
       const selectedCount = getKanaSet({ script: this.state.script, rows: this.state.rows }).length;
       const practiceCount = getPracticePool().length;
-      const totalQuestions = practiceCount * this.state.repeat;
+      const totalQuestions = this.state.questionMode === 'mixed'
+        ? (practiceCount ? this.state.mixedCount : 0) : practiceCount * this.state.repeat;
       const rowSummary = document.getElementById('kana-row-summary');
       if (rowSummary) {
         const rowText = practiceRowSelection(this.state.rows, this.state.script);
@@ -4052,16 +4191,19 @@ Views.kanaPractice = {
       this.state.diagnostics = event.target.checked;
       persistPreferences({ diagnostics: this.state.diagnostics });
     });
+    bindMixedKanaSetup(container, this.state, persistPreferences, updateSetupUI);
     updateSetupUI();
     this._bindViewportLayout();
     document.getElementById('kana-start-btn')?.addEventListener('click', () => {
+      void Sound.unlock();
       persistPreferences({
         script: this.state.script, rows: this.state.rows, mode: this.state.mode,
         repeat: this.state.repeat, weakOnly: this.state.weakOnly, layout: this.state.layout,
         autoSpeak: this.state.autoSpeak
       });
       const pool = getPracticePool();
-      this.state.items = buildRepeatedKanaPractice(pool, this.state.repeat);
+      this.state.items = this.state.questionMode === 'mixed'
+        ? buildMixedKanaPractice(pool, this.state.mixedCount) : buildRepeatedKanaPractice(pool, this.state.repeat);
       this.state.index = 0; this.state.results = []; this.state.scored = false;
       if (!this.state.items.length) { showToast('此條件沒有可練習的假名'); return; }
       Router.handwritingActive = true;
@@ -4206,6 +4348,7 @@ Views.kanaPractice = {
     const result = this.engine.score();
     if (!result.strokeCount) { showToast('請先寫下假名再評分'); return; }
     this.state.scored = true;
+    void (result.score >= 80 ? Sound.playCorrect() : Sound.playWrong());
     this.state.results.push({ kana, ...result });
     KanaProgress.recordAttempt(kana, result, this.state.mode);
     recordStudyActivity(STUDY_ACTIVITY_TYPES.KANA_HANDWRITING, `kana:${kana.id}:${Date.now()}`);
@@ -4294,8 +4437,12 @@ Views.kanaPractice = {
     const scrollContainer = document.getElementById('view-container');
     if (scrollContainer) scrollContainer.scrollTop = 0;
     document.getElementById('kana-result-retry')?.addEventListener('click', () => {
-      const uniquePool = [...new Map(this.state.items.map(item => [item.id, item])).values()];
-      this.state.items = buildRepeatedKanaPractice(uniquePool, this.state.repeat);
+      if (this.state.questionMode === 'mixed') {
+        this.state.items = buildMixedKanaPractice(mixedKanaPool(this.state.mixedRows), this.state.mixedCount);
+      } else {
+        const uniquePool = [...new Map(this.state.items.map(item => [item.id, item])).values()];
+        this.state.items = buildRepeatedKanaPractice(uniquePool, this.state.repeat);
+      }
       this.state.index = 0;
       this.state.results = [];
       this.state.scored = false;
@@ -4357,10 +4504,7 @@ Views.kanaReadingPractice = {
   },
 
   renderSetup(container) {
-    const saved = DB.getKanaReadingPreferences();
-    this.state.script = saved.script;
-    this.state.rows = saved.rows;
-    this.state.repeat = saved.repeat;
+    Object.assign(this.state, DB.getKanaReadingPreferences());
     this.state.items = [];
     this.state.initialTotal = 0;
     this.state.index = 0;
@@ -4383,8 +4527,9 @@ Views.kanaReadingPractice = {
             <div><strong>${summary.accuracy}%</strong><span>含補練正確率</span></div>
             <div><strong>${summary.attempts}</strong><span>總題數</span></div>
           </div>
+          ${mixedKanaSetupMarkup()}
           <div class="kana-setup-grid kana-reading-setup-grid">
-            <div class="option-group kana-compact-group kana-script-group">
+            <div class="option-group kana-compact-group kana-script-group" data-repeat-only>
               <div class="option-label">假名類型</div>
               <div class="option-chips kana-option-chips kana-script-options">
                 <button class="chip ${this.state.script==='hiragana'?'selected':''}" type="button" data-reading-script="hiragana">平假名</button>
@@ -4392,14 +4537,14 @@ Views.kanaReadingPractice = {
                 <button class="chip ${this.state.script==='both'?'selected':''}" type="button" data-reading-script="both">兩者混合</button>
               </div>
             </div>
-            <details class="option-group kana-compact-group kana-row-group kana-row-picker">
+            <details class="option-group kana-compact-group kana-row-group kana-row-picker" data-repeat-only>
               <summary><span>選擇假名行</span><span class="kana-row-summary" id="kana-reading-row-summary"></span></summary>
               <div class="kana-row-grid kana-row-grid-compact" role="group" aria-label="選擇五十音行">
                 <button class="kana-row-chip ${this.state.rows.includes('all')?'selected':''}" type="button" data-reading-row="all" aria-pressed="${this.state.rows.includes('all')}">全部行</button>
                 ${KANA_ROWS.map(row => `${kanaRowGroupHeading(row.id)}<button class="kana-row-chip ${this.state.rows.includes(row.id)?'selected':''}" type="button" data-reading-row="${row.id}" aria-pressed="${this.state.rows.includes(row.id)}">${kanaRowLabel(row.id, this.state.script)}</button>`).join('')}
               </div>
             </details>
-            <div class="option-group kana-compact-group kana-repeat-group">
+            <div class="option-group kana-compact-group kana-repeat-group" data-repeat-only>
               <div class="option-label">每個假名練習次數</div>
               <div class="kana-repeat-grid" role="group" aria-label="選擇每個假名的練習次數">
                 ${KANA_REPEAT_OPTIONS.map(value => `<button type="button" class="kana-repeat-chip ${value===this.state.repeat?'selected':''}" data-reading-repeat="${value}" aria-pressed="${value===this.state.repeat}">${value} 次</button>`).join('')}
@@ -4407,12 +4552,15 @@ Views.kanaReadingPractice = {
               <div class="kana-repeat-summary" id="kana-reading-repeat-summary"></div>
             </div>
           </div>
-          <p class="kana-row-summary">答錯的題目會追加到尾端補練；補練再答錯也會追加，總題數會隨之增加。</p>
+          <p class="kana-row-summary" data-repeat-only>答錯的題目會追加到尾端補練；補練再答錯也會追加，總題數會隨之增加。</p>
+          <p class="kana-row-summary" id="mixed-reading-note" hidden>答錯時會顯示正確拼音，練習在所選題數結束。</p>
           <button class="btn-primary kana-start-btn" id="kana-reading-start-btn">開始讀音練習</button>
         </section>
       </div>`;
 
     bindPracticeModeSelector(container, 'kanaReading');
+    const getPracticePool = () => this.state.questionMode === 'mixed'
+      ? mixedKanaPool(this.state.mixedRows) : getKanaSet({ script: this.state.script, rows: this.state.rows });
     const updateSetupUI = () => {
       container.querySelectorAll('[data-reading-script]').forEach(button => {
         const selected = button.dataset.readingScript === this.state.script;
@@ -4430,13 +4578,15 @@ Views.kanaReadingPractice = {
         button.classList.toggle('selected', selected);
         button.setAttribute('aria-pressed', String(selected));
       });
-      const pool = getKanaSet({ script: this.state.script, rows: this.state.rows });
-      const total = pool.length * this.state.repeat;
+      const pool = getPracticePool();
+      const total = this.state.questionMode === 'mixed'
+        ? (pool.length ? this.state.mixedCount : 0) : pool.length * this.state.repeat;
       const rowLabel = practiceRowSelection(this.state.rows, this.state.script);
       const rowSummary = document.getElementById('kana-reading-row-summary');
       if (rowSummary) rowSummary.textContent = `${rowLabel}・${pool.length} 個假名`;
       const repeatSummary = document.getElementById('kana-reading-repeat-summary');
       if (repeatSummary) repeatSummary.textContent = `${pool.length} 個假名 × ${this.state.repeat} 次 ＝ ${total} 題・不連續隨機`;
+      document.getElementById('mixed-reading-note').hidden = this.state.questionMode !== 'mixed';
       const start = document.getElementById('kana-reading-start-btn');
       if (start) {
         start.disabled = !total;
@@ -4466,8 +4616,9 @@ Views.kanaReadingPractice = {
     }));
     document.getElementById('kana-reading-start-btn')?.addEventListener('click', () => {
       void Sound.unlock();
-      const pool = getKanaSet({ script: this.state.script, rows: this.state.rows });
-      this.state.items = buildRepeatedKanaPractice(pool, this.state.repeat);
+      const pool = getPracticePool();
+      this.state.items = this.state.questionMode === 'mixed'
+        ? buildMixedKanaPractice(pool, this.state.mixedCount) : buildRepeatedKanaPractice(pool, this.state.repeat);
       this.state.initialTotal = this.state.items.length;
       if (!this.state.items.length) { showToast('此條件沒有可練習的假名'); return; }
       this.state.index = 0;
@@ -4479,6 +4630,7 @@ Views.kanaReadingPractice = {
       Router.quizActive = true;
       this.renderQuestion(container);
     });
+    bindMixedKanaSetup(container, this.state, patch => DB.saveKanaReadingPreferences(patch), updateSetupUI);
     updateSetupUI();
   },
 
@@ -4562,7 +4714,7 @@ Views.kanaReadingPractice = {
     if (listen) listen.hidden = kana.character === 'ッ';
     if (submit) {
       submit.disabled = false;
-      submit.textContent = isLast ? '送出答案（答對後完成）' : '送出並下一題';
+      submit.textContent = isLast ? (this.state.questionMode === 'mixed' ? '送出並完成' : '送出答案（答對後完成）') : '送出並下一題';
     }
     if (feedback) feedback.innerHTML = this.state.lastFeedback || '';
   },
@@ -4580,16 +4732,16 @@ Views.kanaReadingPractice = {
       this.state.transitioning = true;
       const result = { kana, answer: checked.normalized, correct: checked.correct };
       this.state.results.push(result);
-      if (!checked.correct) this.state.items.push({ ...kana });
+      if (!checked.correct && this.state.questionMode !== 'mixed') this.state.items.push({ ...kana });
       const updatedTotal = this.state.items.length;
       const progressText = document.getElementById('kana-reading-progress-text');
       const progressFill = document.getElementById('kana-reading-progress-fill');
       if (progressText) progressText.textContent = `${this.title} ${this.state.index + 1} / ${updatedTotal}`;
       if (progressFill) progressFill.style.width = `${Math.round((this.state.index + 1) / updatedTotal * 100)}%`;
-      KanaReadingProgress.recordAttempt(kana, checked.normalized, checked.correct);
       void (checked.correct ? Sound.playCorrect() : Sound.playWrong());
+      KanaReadingProgress.recordAttempt(kana, checked.normalized, checked.correct);
       const feedback = document.getElementById('kana-reading-feedback');
-      this.state.lastFeedback = readingFeedback(result, kana.character, checked.expected, updatedTotal - this.state.initialTotal);
+      this.state.lastFeedback = readingFeedback(result, kana.character, checked.expected, this.state.questionMode === 'mixed' ? null : updatedTotal - this.state.initialTotal);
       if (feedback) feedback.innerHTML = this.state.lastFeedback;
       if (submit) {
         submit.disabled = true;
@@ -4620,7 +4772,7 @@ Views.kanaReadingPractice = {
       <div class="kana-reading-result-view">
         <div class="kana-result-mark">${score >= 80 ? '上手！' : score >= 60 ? '進步中' : '再練習'}</div>
         <h1>${this.title}完成</h1>
-        <p>原定 ${this.state.initialTotal} 題 ＋ 錯題補練 ${results.length - this.state.initialTotal} 題 ＝ 完成 ${results.length} 題</p>
+        <p>${this.state.questionMode === 'mixed' ? `混合練習・完成 ${results.length} 題` : `原定 ${this.state.initialTotal} 題 ＋ 錯題補練 ${results.length - this.state.initialTotal} 題 ＝ 完成 ${results.length} 題`}</p>
         <div class="kana-result-summary"><div><strong>${score}</strong><span>正確率</span></div><div><strong>${correct}/${results.length}</strong><span>答對題數</span></div></div><p class="first-attempt-summary">首次作答：${firstAttempt.correct}/${firstAttempt.total} 題答對（${firstAttempt.accuracy}%）</p>
         ${this.renderAnswerReview ? this.renderAnswerReview(results, wrong) : wrong.length ? `<section class="kana-reading-wrong-list"><h2>需要加強</h2>${wrong.map(item => `<div><b>${escapeHTML(item.kana.character)}</b><span>你的答案：${escapeHTML(item.answer)}</span><strong>${escapeHTML(item.kana.romaji)}</strong></div>`).join('')}</section>` : '<div class="kana-reading-perfect">🎉 全部答對！</div>'}
         <button class="btn-primary" id="kana-reading-again">再練一次</button>
@@ -4866,8 +5018,8 @@ Views.wordReadingPractice = {
     this.state.transitioning = true;
     this.state.results.push({ item, answer: checked.normalized, expected: checked.expected, correct: checked.correct });
     if (!checked.correct) this.state.items.push({ ...item });
-    WordReadingProgress.recordAttempt(item, checked.normalized, checked.correct);
     void (checked.correct ? Sound.playCorrect() : Sound.playWrong());
+    WordReadingProgress.recordAttempt(item, checked.normalized, checked.correct);
     const feedback = document.getElementById('word-reading-feedback');
     this.state.lastFeedback = readingFeedback({ answer: checked.normalized, correct: checked.correct }, item.display, checked.expected, this.state.items.length - this.state.initialTotal);
     if (feedback) feedback.innerHTML = this.state.lastFeedback;
@@ -7851,14 +8003,14 @@ Views.settings = {
         </div>
         <div class="settings-card sound-test-card">
           <div class="sound-test-status ${soundState.state === 'running' ? 'is-running' : ''}" id="sound-test-status" role="status" aria-live="polite">
-            ${!soundState.supported ? '此瀏覽器不支援 Web Audio API' : soundState.state === 'running' ? '音效已啟用（AudioContext：running）' : '音效尚未啟用，請點擊下方任一測試按鈕'}
+            ${!soundState.supported ? '此瀏覽器不支援音效播放' : soundState.state === 'running' ? '音效已啟用（AudioContext：running）' : '點選下方按鈕試聽答對、答錯或總結音效'}
           </div>
           <div class="sound-test-grid">
             <button class="btn-secondary sound-test-btn" id="test-correct-sound-btn" type="button">✓ 答對音效</button>
             <button class="btn-secondary sound-test-btn" id="test-wrong-sound-btn" type="button">✕ 答錯音效</button>
             <button class="btn-primary sound-test-btn sound-test-wide" id="test-result-sound-btn" type="button">♫ 總結音效（100%）</button>
           </div>
-          <div class="settings-tip sound-test-tip">請先將 iPhone 的媒體音量調高，再逐一點擊測試。iOS 會自動切換為 playback 音訊工作階段，避免靜音模式關閉學習提示音。</div>
+          <div class="settings-tip sound-test-tip">可分別試聽上行的答對音與下行的答錯音。聲音會送到裝置目前選用的揚聲器或耳機；請以媒體音量調整。</div>
         </div>
 
         <!-- 資料保存（設定頁最下方） -->
@@ -7991,11 +8143,11 @@ Views.settings = {
         : status.state === 'interrupted' ? 'interrupted（被系統中斷）'
         : status.state === 'not-created' ? '尚未建立'
         : status.state;
-      const recent = status.lastPlayed ? `；最近播放：${status.lastPlayed}` : '';
+      const recent = status.lastPlayed ? `；最近播放：${status.lastPlayed}（${status.lastOutput}）` : '';
       const audioSession = status.audioSessionType !== 'unavailable' ? `；AudioSession：${status.audioSessionType}` : '';
       const error = status.lastError ? `；錯誤：${status.lastError}` : '';
       soundStatusEl.textContent = `${prefix}${prefix ? '｜' : ''}AudioContext：${stateText}${audioSession}${recent}${error}`;
-      soundStatusEl.classList.toggle('is-running', status.state === 'running' && !status.lastError);
+      soundStatusEl.classList.toggle('is-running', (status.state === 'running' || status.lastOutput === '媒體音訊') && !status.lastError);
       soundStatusEl.classList.toggle('has-error', !!status.lastError || !status.supported);
     };
 
@@ -8005,6 +8157,7 @@ Views.settings = {
       try {
         // playCorrect/playWrong/playResult invoke resume() synchronously from this
         // click event, which is required by iOS standalone PWA audio policy.
+        void Sound.unlock();
         const played = type === 'correct' ? await Sound.playCorrect()
           : type === 'wrong' ? await Sound.playWrong()
           : await Sound.playResult(100);

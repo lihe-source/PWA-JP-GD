@@ -7,6 +7,7 @@ export function escapeHTML(value) {
 export function readingProgress(label, state) {
   const extra = Math.max(0, state.items.length - state.initialTotal);
   const position = Math.min(state.index + 1, state.items.length);
+  if (state.questionMode === 'mixed') return `${label} ${position} / ${state.initialTotal}`;
   return `${label} ${position} / ${state.items.length} · 原定 ${state.initialTotal} 題${extra ? `＋補練 ${extra} 題` : ''}`;
 }
 
@@ -20,7 +21,7 @@ export function readingFeedback(result, character, expected, extra = 0) {
   if (!result) return '';
   return result.correct
     ? `<div class="is-correct"><strong>✓ 上一題答對</strong><span>${escapeHTML(character)} = ${escapeHTML(expected)}</span></div>`
-    : `<div class="is-wrong"><strong>✗ 上一題訂正：${escapeHTML(character)}</strong><span>你的答案：${escapeHTML(result.answer)}　正確拼音：<b>${escapeHTML(expected)}</b>；已追加補練${extra ? `（${extra} 題）` : ''}</span></div>`;
+    : `<div class="is-wrong"><strong>✗ 上一題訂正：${escapeHTML(character)}</strong><span>你的答案：${escapeHTML(result.answer)}　正確拼音：<b>${escapeHTML(expected)}</b>${extra === null ? '' : `；已追加補練${extra ? `（${extra} 題）` : ''}`}</span></div>`;
 }
 
 const colorThemes = new Map([

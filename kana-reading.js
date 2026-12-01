@@ -1,4 +1,4 @@
-import { legacyAttemptIds } from './japanese-learning.js?v=V1_6_4';
+import { legacyAttemptIds } from './japanese-learning.js?v=V1_6_5';
 
 const ROMAJI_ALIASES = Object.freeze({
   shi: ['si'],

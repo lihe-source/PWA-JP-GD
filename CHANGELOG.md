@@ -1,3 +1,9 @@
+# V1.6.5 — 2026-12-01
+
+- 五十音讀音及手寫的混合練習，在原定題目全部做完後追加一輪錯題。拼音答錯或手寫低於 80 分的每道原題補練一次。
+- 作答畫面顯示待補練題數與補練進度。總結列出原定與補練題數，讀音保留首次作答正確率。
+- 本版異動檔名為 `ARCHITECTURE.md`、`CHANGELOG.md`、`README.md`、`app.js`、`background-jobs.js`、`daily-learning.js`、`data-worker.js`、`gemini-client.js`、`index.html`、`kana-data.js`、`kana-reading.js`、`learning-sync.js`、`manifest.json`、`package-lock.json`、`package.json`、`settings-vault.js`、`similar-kana.js`、`storage-status-ui.js`、`storage.js`、`style.css`、`sw.js`、`test-handwriting-performance.mjs`、`test-kana-reading.mjs`、`test-release-integration.mjs`、`test-settings-preservation.mjs`、`ui-runtime.js`、`version.json`、`word-reading.js`。
+
 # V1.6.4 — 2026-11-30
 
 - 五十音讀音與手寫新增固定題數混合練習。可選 30、50、70、100 題，兩種假名各自勾選行別，包含濁音及半濁音。題數與行別分模式記憶，支援原有偏好備份與還原。

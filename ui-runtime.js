@@ -7,7 +7,10 @@ export function escapeHTML(value) {
 export function readingProgress(label, state) {
   const extra = Math.max(0, state.items.length - state.initialTotal);
   const position = Math.min(state.index + 1, state.items.length);
-  if (state.questionMode === 'mixed') return `${label} ${position} / ${state.initialTotal}`;
+  if (state.questionMode === 'mixed') {
+    if (position > state.initialTotal) return `錯題補練 ${position - state.initialTotal} / ${extra}`;
+    return `${label} ${position} / ${state.initialTotal}${extra ? ` · 待補練 ${extra} 題` : ''}`;
+  }
   return `${label} ${position} / ${state.items.length} · 原定 ${state.initialTotal} 題${extra ? `＋補練 ${extra} 題` : ''}`;
 }
 

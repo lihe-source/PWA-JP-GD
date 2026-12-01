@@ -105,13 +105,41 @@ test('all correct retains original total', () => {
   assert.equal(s.finished, true); assert.equal(s.view.state.items.length, 2);
 });
 
-test('fixed-count mixed reading ends on the selected total even on a wrong final answer', () => {
-  const session = readingSession(['し', 'パ']);
+test('mixed reading retries each wrong original once, even when the original or review ends wrong', () => {
+  const session = readingSession(['し', 'あ', 'し', 'パ']);
+  const originalInput = session.elements.get('kana-reading-answer');
+  const progress = session.elements.get('kana-reading-progress-text');
+  const feedback = session.elements.get('kana-reading-feedback');
+
   session.view.state.questionMode = 'mixed';
-  session.submit('zz');
-  assert.match(session.elements.get('kana-reading-feedback').innerHTML, /shi/);
-  assert.doesNotMatch(session.elements.get('kana-reading-feedback').innerHTML, /追加補練/);
-  session.submit('zz');
+  session.submit('su');
+  assert.match(feedback.innerHTML, /shi.*已追加補練/);
+  assert.match(progress.textContent, /2 \/ 4.*待補練 1 題/);
+  session.submit('a');
+  session.submit('su');
+  session.submit('ba');
+
+  assert.deepEqual(session.view.state.items.map(kana => kana.character), ['し','あ','し','パ','し','し','パ']);
+  assert.match(progress.textContent, /錯題補練 1 \/ 3/);
+  assert.equal(session.finished, false);
+  session.submit('su');
+  assert.doesNotMatch(feedback.innerHTML, /追加補練/);
+  session.submit('shi');
+  session.submit('ba');
+  session.advance();
+
+  assert.equal(session.finished, true);
+  assert.equal(session.records.length, 7);
+  assert.equal(session.view.state.items.length, 7);
+  assert.equal(session.view.state.initialTotal, 4);
+  assert.equal(session.elements.get('kana-reading-answer'), originalInput);
+});
+
+test('mixed reading with all correct answers skips the review round', () => {
+  const session = readingSession(['あ', 'ア']);
+  session.view.state.questionMode = 'mixed';
+  session.submit('a');
+  session.submit('a');
   session.advance();
   assert.equal(session.finished, true);
   assert.equal(session.records.length, 2);

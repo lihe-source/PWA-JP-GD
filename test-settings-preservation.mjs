@@ -42,7 +42,7 @@ test('new install icons are opaque square PNGs and versioned in the manifest', a
     assert.equal(png.subarray(1,4).toString(), 'PNG');
     assert.equal(png.readUInt32BE(16), size);
     assert.equal(png.readUInt32BE(20), size);
-    assert.ok(manifest.icons.some(icon => icon.src === `icon-${size}.png?v=V1_6_4`));
+    assert.ok(manifest.icons.some(icon => icon.src === `icon-${size}.png?v=V1_6_5`));
   }
   for (const [name, size] of [['icon-maskable-512', 512], ['apple-touch-icon', 180], ['favicon-32', 32]]) {
     const png = await readFile(new URL(`./${name}.png`, import.meta.url));

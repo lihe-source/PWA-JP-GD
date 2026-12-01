@@ -1,38 +1,38 @@
-import { SIMILAR_KANA_GROUPS, SMALL_TSU, similarKanaPool, similarKanaQuestions } from './similar-kana.js?v=V1_6_4';
-import { cloudError, driveReadFetch, sessionValue, setSessionValue, verifyDriveReceipt } from './cloud-runtime.js?v=V1_6_4';
-import { ViewWorkManager, preserveSettingsView, readArray, createToastController } from './interaction-runtime.js?v=V1_6_4';
-import { createGeminiClient } from './gemini-client.js?v=V1_6_4';
-import { BackgroundJobs } from './background-jobs.js?v=V1_6_4';
-import { readingProgress, readingFeedback, firstAttemptSummary, setupPracticeViewport, applyColorTheme, themePickerMarkup, createModalFocusManager, mountSettingsGroups, enhanceKeyboardOptions, uiIcon } from './ui-runtime.js?v=V1_6_4';
-import { mountSettingsVault, applySettings } from './settings-vault.js?v=V1_6_4';
+import { SIMILAR_KANA_GROUPS, SMALL_TSU, similarKanaPool, similarKanaQuestions } from './similar-kana.js?v=V1_6_5';
+import { cloudError, driveReadFetch, sessionValue, setSessionValue, verifyDriveReceipt } from './cloud-runtime.js?v=V1_6_5';
+import { ViewWorkManager, preserveSettingsView, readArray, createToastController } from './interaction-runtime.js?v=V1_6_5';
+import { createGeminiClient } from './gemini-client.js?v=V1_6_5';
+import { BackgroundJobs } from './background-jobs.js?v=V1_6_5';
+import { readingProgress, readingFeedback, firstAttemptSummary, setupPracticeViewport, applyColorTheme, themePickerMarkup, createModalFocusManager, mountSettingsGroups, enhanceKeyboardOptions, uiIcon } from './ui-runtime.js?v=V1_6_5';
+import { mountSettingsVault, applySettings } from './settings-vault.js?v=V1_6_5';
 let settingsVaultBusy = false;
-import { syncLearningState, mergeLearningStates, mergeDeletedRecords, escapeDriveQuery } from './learning-sync.js?v=V1_6_4';
-import { canUpdateApp, isPracticeActive } from './practice-lifecycle.js?v=V1_6_4';
-import { mountStorageStatus } from './storage-status-ui.js?v=V1_6_4';
+import { syncLearningState, mergeLearningStates, mergeDeletedRecords, escapeDriveQuery } from './learning-sync.js?v=V1_6_5';
+import { canUpdateApp, isPracticeActive } from './practice-lifecycle.js?v=V1_6_5';
+import { mountStorageStatus } from './storage-status-ui.js?v=V1_6_5';
 let StorageUI = null;
-import { AppStorage } from './storage.js?v=V1_6_4';
-import { BackupSchema, mergePracticeHistory } from './backup-schema.js?v=V1_6_4';
-import { VersionManager } from './version-manager.js?v=V1_6_4';
-import { TrendChart } from './chart-renderer.js?v=V1_6_4';
-import { PUSH_CONFIG } from './push-config.js?v=V1_6_4';
-import { ReminderManager, reminderErrorMessage } from './reminder-manager.js?v=V1_6_4';
-import { StudyStreakManager, STUDY_ACTIVITY_TYPES, STUDY_DAYS_CSV_HEADER, mergeStudyDays, dateKeyFor } from './study-streak.js?v=V1_6_4';
-import { JAPANESE_DEFAULTS, KanaProgressManager, buildKanaProgress, mergeHandwritingHistory, normalizeJapaneseAnswer, normalizeJapaneseWord, resolveWritingLayout } from './japanese-learning.js?v=V1_6_4';
-import { BASIC_KANA, MIXED_KANA_COUNTS, buildMixedKanaPractice, mixedKanaPool, normalizeMixedPractice, KANA_REPEAT_OPTIONS, KANA_ROWS, kanaRowLabel, kanaRowGroupHeading, buildRepeatedKanaPractice, getKanaSet } from './kana-data.js?v=V1_6_4';
-import { HandwritingEngine } from './handwriting-engine.js?v=V1_6_4';
-import { DAILY_LEARNING_SOURCES, LEARNING_KANA_ROWS, dailyLearningSignature, normalizeDailyLearningPreferences, normalizeDailyVocabulary, parseDailyVocabularyResponse, parseGeneratedSentenceResponse, selectedLearningRowLabel, selectedLearningRows, selectedLearningPreferenceLabel, hiraganaToKatakana, splitTargetMatches, validateGeneratedSentence, validateStoredGeneratedSentence } from './daily-learning.js?v=V1_6_4';
-import { KanaReadingProgressManager, checkKanaReadingAnswer } from './kana-reading.js?v=V1_6_4';
-import { WordReadingProgressManager, WORD_READING_COUNTS, normalizeWordReadingPreferences, makeWordReadingPool, buildWordReadingQuestions, checkWordReadingAnswer } from './word-reading.js?v=V1_6_4';
+import { AppStorage } from './storage.js?v=V1_6_5';
+import { BackupSchema, mergePracticeHistory } from './backup-schema.js?v=V1_6_5';
+import { VersionManager } from './version-manager.js?v=V1_6_5';
+import { TrendChart } from './chart-renderer.js?v=V1_6_5';
+import { PUSH_CONFIG } from './push-config.js?v=V1_6_5';
+import { ReminderManager, reminderErrorMessage } from './reminder-manager.js?v=V1_6_5';
+import { StudyStreakManager, STUDY_ACTIVITY_TYPES, STUDY_DAYS_CSV_HEADER, mergeStudyDays, dateKeyFor } from './study-streak.js?v=V1_6_5';
+import { JAPANESE_DEFAULTS, KanaProgressManager, buildKanaProgress, mergeHandwritingHistory, normalizeJapaneseAnswer, normalizeJapaneseWord, resolveWritingLayout } from './japanese-learning.js?v=V1_6_5';
+import { BASIC_KANA, MIXED_KANA_COUNTS, buildMixedKanaPractice, mixedKanaPool, normalizeMixedPractice, KANA_REPEAT_OPTIONS, KANA_ROWS, kanaRowLabel, kanaRowGroupHeading, buildRepeatedKanaPractice, getKanaSet } from './kana-data.js?v=V1_6_5';
+import { HandwritingEngine } from './handwriting-engine.js?v=V1_6_5';
+import { DAILY_LEARNING_SOURCES, LEARNING_KANA_ROWS, dailyLearningSignature, normalizeDailyLearningPreferences, normalizeDailyVocabulary, parseDailyVocabularyResponse, parseGeneratedSentenceResponse, selectedLearningRowLabel, selectedLearningRows, selectedLearningPreferenceLabel, hiraganaToKatakana, splitTargetMatches, validateGeneratedSentence, validateStoredGeneratedSentence } from './daily-learning.js?v=V1_6_5';
+import { KanaReadingProgressManager, checkKanaReadingAnswer } from './kana-reading.js?v=V1_6_5';
+import { WordReadingProgressManager, WORD_READING_COUNTS, normalizeWordReadingPreferences, makeWordReadingPool, buildWordReadingQuestions, checkWordReadingAnswer } from './word-reading.js?v=V1_6_5';
 
 // ===========================
-// 日本語練習 PWA - app.js V1_6_4
-// V1.6.4：固定題數混合練習與作答音效
+// 日本語練習 PWA - app.js V1_6_5
+// V1.6.5：混合練習錯題補練
 // ===========================
 
 const ViewWork = new ViewWorkManager();
-const APP_VERSION = 'V1_6_4';
-const APP_DISPLAY_VERSION = 'V1.6.4';
-const APP_CACHE_VERSION = 'Japanese-PWA-V1_6_4';
+const APP_VERSION = 'V1_6_5';
+const APP_DISPLAY_VERSION = 'V1.6.5';
+const APP_CACHE_VERSION = 'Japanese-PWA-V1_6_5';
 const canActivateAppUpdate = () => canUpdateApp({
   document, router: Router, storage: AppStorage,
   cloudBusy: settingsVaultBusy || ViewWork.busy || BackgroundJobs.busy || !!GDrive._streakSyncPromise || !!GDrive._restoreInProgress || !!GDrive._uploadInProgress ||
@@ -43,7 +43,7 @@ const canActivateAppUpdate = () => canUpdateApp({
 const AppUpdater = new VersionManager({
   currentVersion: APP_VERSION,
   displayVersion: APP_DISPLAY_VERSION,
-  currentBuild: 2026113001,
+  currentBuild: 2026120101,
   cachePrefix: 'Japanese-PWA-',
   versionUrl: './version.json',
   storage: AppStorage,
@@ -2714,7 +2714,7 @@ Views.home = {
     container.innerHTML = `
       <div class="home-dashboard">
         <header class="home-brand">
-          <div class="home-brand-name"><img src="icon-192.png?v=V1_6_4" width="40" height="40" alt=""><h1>日文練習</h1></div>
+          <div class="home-brand-name"><img src="icon-192.png?v=V1_6_5" width="40" height="40" alt=""><h1>日文練習</h1></div>
           <button type="button" class="home-account" data-nav="settings" aria-label="開啟帳號與設定">${uiIcon('settings')}<small>${APP_DISPLAY_VERSION}</small></button>
         </header>
         <section class="study-streak-card" aria-labelledby="study-streak-title">
@@ -3948,7 +3948,7 @@ Views.kanaPractice = {
   _viewportHandler: null,
   state: {
     script: 'hiragana', rows: ['all'], mode: 'trace', repeat: 1, weakOnly: false, layout: 'auto', autoSpeak: true,
-    selection: 'random', items: [], index: 0, results: [], scored: false
+    selection: 'random', items: [], initialTotal: 0, index: 0, results: [], scored: false
   },
 
   cleanup() {
@@ -4086,6 +4086,7 @@ Views.kanaPractice = {
               <label class="kana-weak-toggle"><input type="checkbox" id="kana-diagnostics" ${this.state.diagnostics ? 'checked' : ''}><span>顯示書寫診斷（排查卡頓時開啟）</span></label>
             </div>
           </details>
+          <p class="kana-row-summary" id="mixed-writing-note" hidden>原定題目做完後，低於 80 分的題目各補練一次。</p>
           <button class="btn-primary kana-start-btn" id="kana-start-btn">開始手寫練習</button>
         </section>
       </div>`;
@@ -4134,6 +4135,7 @@ Views.kanaPractice = {
         const orderLabel = practiceCount > 1 ? '不連續隨機' : '單一假名重複';
         repeatSummary.textContent = `${this.state.weakOnly ? '弱項優先・' : ''}${practiceCount} 個假名 × ${this.state.repeat} 次 ＝ ${totalQuestions} 題・${orderLabel}`;
       }
+      document.getElementById('mixed-writing-note').hidden = this.state.questionMode !== 'mixed';
       const startButton = document.getElementById('kana-start-btn');
       if (startButton) {
         startButton.disabled = totalQuestions === 0;
@@ -4204,6 +4206,7 @@ Views.kanaPractice = {
       const pool = getPracticePool();
       this.state.items = this.state.questionMode === 'mixed'
         ? buildMixedKanaPractice(pool, this.state.mixedCount) : buildRepeatedKanaPractice(pool, this.state.repeat);
+      this.state.initialTotal = this.state.items.length;
       this.state.index = 0; this.state.results = []; this.state.scored = false;
       if (!this.state.items.length) { showToast('此條件沒有可練習的假名'); return; }
       Router.handwritingActive = true;
@@ -4226,7 +4229,7 @@ Views.kanaPractice = {
       <div class="kana-session" data-mode="${this.state.mode}" data-layout="${this._resolveLayout()}">
         <header class="kana-session-header">
           <button class="kana-back-btn" id="kana-exit-btn" type="button" aria-label="返回設定">‹</button>
-          <div class="kana-session-progress"><span>五十音手寫 ${this.state.index + 1} / ${total}</span><div><i style="width:${progress}%"></i></div></div>
+          <div class="kana-session-progress"><span>${this._progressLabel()}</span><div><i style="width:${progress}%"></i></div></div>
           <span class="kana-mode-badge">${({trace:'描紅',copy:'臨摹',recall:'默寫'})[this.state.mode]}</span>
         </header>
         <div class="kana-session-body">
@@ -4316,6 +4319,12 @@ Views.kanaPractice = {
     if (this.state.autoSpeak) TTS.speakKana(kana.character, 0.62, { immediate: true });
   },
 
+  _progressLabel() {
+    return this.state.questionMode === 'mixed'
+      ? readingProgress('五十音手寫', this.state)
+      : `五十音手寫 ${this.state.index + 1} / ${this.state.items.length}`;
+  },
+
   _resetWriterQuestion(container) {
     const kana = this.state.items[this.state.index];
     this.state.scored = false;
@@ -4327,7 +4336,7 @@ Views.kanaPractice = {
     container.querySelector('.kana-script-label').textContent = `${kana.scriptLabel}・${kana.rowLabel}`;
     container.querySelector('.kana-romaji').textContent = kana.romaji;
     container.querySelector('.kana-stroke-count').textContent = `標準 ${kana.strokes.length} 畫`;
-    container.querySelector('.kana-session-progress > span').textContent = `五十音手寫 ${this.state.index + 1} / ${this.state.items.length}`;
+    container.querySelector('.kana-session-progress > span').textContent = this._progressLabel();
     container.querySelector('.kana-session-progress i').style.width = `${Math.round(this.state.index / this.state.items.length * 100)}%`;
     this.engine.canvas.setAttribute('aria-label', `${kana.character} 手寫區`);
     const reveal = document.getElementById('kana-reveal-btn');
@@ -4350,13 +4359,18 @@ Views.kanaPractice = {
     this.state.scored = true;
     void (result.score >= 80 ? Sound.playCorrect() : Sound.playWrong());
     this.state.results.push({ kana, ...result });
+    const mixed = this.state.questionMode === 'mixed';
+    if (mixed && result.score < 80 && this.state.index < this.state.initialTotal) this.state.items.push(kana);
     KanaProgress.recordAttempt(kana, result, this.state.mode);
     recordStudyActivity(STUDY_ACTIVITY_TYPES.KANA_HANDWRITING, `kana:${kana.id}:${Date.now()}`);
     const isLast = this.state.index + 1 >= this.state.items.length;
     const average = isLast ? Math.round(this.state.results.reduce((sum, item) => sum + item.score, 0) / this.state.results.length) : 0;
     const mastered = isLast ? this.state.results.filter(item => item.score >= 80).length : 0;
     this._updateInlineScore(result, isLast ? { average, mastered, total: this.state.results.length } : null);
-    button.textContent = isLast ? '查看練習總結' : '下一個假名';
+    const startsReview = mixed && !isLast && this.state.index + 1 === this.state.initialTotal;
+    button.textContent = isLast ? '查看練習總結' : startsReview ? '開始錯題補練' : '下一個假名';
+    const progressLabel = container.querySelector('.kana-session-progress > span');
+    if (mixed && progressLabel) progressLabel.textContent = this._progressLabel();
     const session = container.querySelector('.kana-session');
     session?.classList.add('is-scored');
     container.querySelector('.kana-session-actions')?.classList.add('is-scored');
@@ -4404,13 +4418,16 @@ Views.kanaPractice = {
     const mastered = results.filter(item => Number(item.score || 0) >= 80).length;
     const highest = Math.max(...results.map(item => Number(item.score || 0)));
     const needsPractice = total - mastered;
+    const initialTotal = this.state.questionMode === 'mixed' ? this.state.initialTotal : total;
+    const reviewTotal = total - initialTotal;
+    const resultCount = reviewTotal ? `原定 ${initialTotal} 題 ＋ 補練 ${reviewTotal} 題` : `${total} 題`;
     const modeLabel = ({ trace: '描紅', copy: '臨摹', recall: '默寫' })[this.state.mode] || '手寫';
     container.innerHTML = `
       <div class="kana-result-page">
         <section class="kana-result-view kana-handwriting-result" aria-labelledby="kana-result-title">
           <span class="kana-result-mark">練習完成</span>
           <h1 id="kana-result-title">五十音手寫總結</h1>
-          <p class="kana-result-context">${escapeHTML(modeLabel)}・${total} 題</p>
+          <p class="kana-result-context">${escapeHTML(modeLabel)}・${resultCount}</p>
           <div class="kana-result-summary kana-handwriting-summary" aria-label="本次手寫練習摘要">
             <div><strong>${average}</strong><span>平均分數</span></div>
             <div><strong>${mastered}/${total}</strong><span>達 80 分</span></div>
@@ -4423,7 +4440,7 @@ Views.kanaPractice = {
               const score = Number(item.score || 0);
               return `<div>
                 <b>${escapeHTML(item.kana?.character || '—')}</b>
-                <span>第 ${index + 1} 題・${escapeHTML(item.kana?.romaji || '')}</span>
+                <span>${index < initialTotal ? `第 ${index + 1} 題` : `補練 ${index - initialTotal + 1}`}・${escapeHTML(item.kana?.romaji || '')}</span>
                 <strong class="${score >= 80 ? 'is-mastered' : ''}">${score}</strong>
               </div>`;
             }).join('')}
@@ -4443,6 +4460,7 @@ Views.kanaPractice = {
         const uniquePool = [...new Map(this.state.items.map(item => [item.id, item])).values()];
         this.state.items = buildRepeatedKanaPractice(uniquePool, this.state.repeat);
       }
+      this.state.initialTotal = this.state.items.length;
       this.state.index = 0;
       this.state.results = [];
       this.state.scored = false;
@@ -4553,7 +4571,7 @@ Views.kanaReadingPractice = {
             </div>
           </div>
           <p class="kana-row-summary" data-repeat-only>答錯的題目會追加到尾端補練；補練再答錯也會追加，總題數會隨之增加。</p>
-          <p class="kana-row-summary" id="mixed-reading-note" hidden>答錯時會顯示正確拼音，練習在所選題數結束。</p>
+          <p class="kana-row-summary" id="mixed-reading-note" hidden>答錯時會顯示正確拼音，原定題目做完後，答錯的題目各補練一次。</p>
           <button class="btn-primary kana-start-btn" id="kana-reading-start-btn">開始讀音練習</button>
         </section>
       </div>`;
@@ -4714,7 +4732,9 @@ Views.kanaReadingPractice = {
     if (listen) listen.hidden = kana.character === 'ッ';
     if (submit) {
       submit.disabled = false;
-      submit.textContent = isLast ? (this.state.questionMode === 'mixed' ? '送出並完成' : '送出答案（答對後完成）') : '送出並下一題';
+      const mixed = this.state.questionMode === 'mixed';
+      submit.textContent = mixed && this.state.index + 1 === this.state.initialTotal
+        ? '送出答案' : isLast ? (mixed ? '送出並完成' : '送出答案（答對後完成）') : '送出並下一題';
     }
     if (feedback) feedback.innerHTML = this.state.lastFeedback || '';
   },
@@ -4732,16 +4752,18 @@ Views.kanaReadingPractice = {
       this.state.transitioning = true;
       const result = { kana, answer: checked.normalized, correct: checked.correct };
       this.state.results.push(result);
-      if (!checked.correct && this.state.questionMode !== 'mixed') this.state.items.push({ ...kana });
+      const mixed = this.state.questionMode === 'mixed';
+      const queued = !checked.correct && (!mixed || this.state.index < this.state.initialTotal);
+      if (queued) this.state.items.push({ ...kana });
       const updatedTotal = this.state.items.length;
       const progressText = document.getElementById('kana-reading-progress-text');
       const progressFill = document.getElementById('kana-reading-progress-fill');
-      if (progressText) progressText.textContent = `${this.title} ${this.state.index + 1} / ${updatedTotal}`;
+      if (progressText) progressText.textContent = readingProgress(this.title, this.state);
       if (progressFill) progressFill.style.width = `${Math.round((this.state.index + 1) / updatedTotal * 100)}%`;
       void (checked.correct ? Sound.playCorrect() : Sound.playWrong());
       KanaReadingProgress.recordAttempt(kana, checked.normalized, checked.correct);
       const feedback = document.getElementById('kana-reading-feedback');
-      this.state.lastFeedback = readingFeedback(result, kana.character, checked.expected, this.state.questionMode === 'mixed' ? null : updatedTotal - this.state.initialTotal);
+      this.state.lastFeedback = readingFeedback(result, kana.character, checked.expected, queued ? updatedTotal - this.state.initialTotal : null);
       if (feedback) feedback.innerHTML = this.state.lastFeedback;
       if (submit) {
         submit.disabled = true;
@@ -4772,9 +4794,9 @@ Views.kanaReadingPractice = {
       <div class="kana-reading-result-view">
         <div class="kana-result-mark">${score >= 80 ? '上手！' : score >= 60 ? '進步中' : '再練習'}</div>
         <h1>${this.title}完成</h1>
-        <p>${this.state.questionMode === 'mixed' ? `混合練習・完成 ${results.length} 題` : `原定 ${this.state.initialTotal} 題 ＋ 錯題補練 ${results.length - this.state.initialTotal} 題 ＝ 完成 ${results.length} 題`}</p>
+        <p>原定 ${this.state.initialTotal} 題 ＋ 錯題補練 ${results.length - this.state.initialTotal} 題 ＝ 完成 ${results.length} 題</p>
         <div class="kana-result-summary"><div><strong>${score}</strong><span>正確率</span></div><div><strong>${correct}/${results.length}</strong><span>答對題數</span></div></div><p class="first-attempt-summary">首次作答：${firstAttempt.correct}/${firstAttempt.total} 題答對（${firstAttempt.accuracy}%）</p>
-        ${this.renderAnswerReview ? this.renderAnswerReview(results, wrong) : wrong.length ? `<section class="kana-reading-wrong-list"><h2>需要加強</h2>${wrong.map(item => `<div><b>${escapeHTML(item.kana.character)}</b><span>你的答案：${escapeHTML(item.answer)}</span><strong>${escapeHTML(item.kana.romaji)}</strong></div>`).join('')}</section>` : '<div class="kana-reading-perfect">🎉 全部答對！</div>'}
+        ${this.renderAnswerReview ? this.renderAnswerReview(results, wrong) : wrong.length ? `<section class="kana-reading-wrong-list"><h2>${this.state.questionMode === 'mixed' ? '本回錯題' : '需要加強'}</h2>${wrong.map(item => `<div><b>${escapeHTML(item.kana.character)}</b><span>你的答案：${escapeHTML(item.answer)}</span><strong>${escapeHTML(item.kana.romaji)}</strong></div>`).join('')}</section>` : '<div class="kana-reading-perfect">🎉 全部答對！</div>'}
         <button class="btn-primary" id="kana-reading-again">再練一次</button>
         <button class="btn-secondary" id="kana-reading-home">回到主頁</button>
       </div>`;

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
-import { uiIcon } from './ui-runtime.js';
+import { uiIcon, readingProgress } from './ui-runtime.js';
 import { buildMixedKanaPractice, mixedKanaPool } from './kana-data.js';
 
 class MockContext {
@@ -178,8 +178,35 @@ test('finished handwriting opens a summary with every score and replay controls'
   });
   controls.get('kana-result-retry').listeners.click();
   assert.equal(view.state.items.length, 30);
+  assert.equal(view.state.initialTotal, 30);
   assert.equal(new Set(view.state.items.map(item => item.id)).size, 10);
   assert.ok(view.state.items.every(item => view.state.mixedRows[item.script].includes(item.row)));
+});
+
+test('mixed handwriting appends below-80 originals once and ends after review', () => {
+  const source = readFileSync(new URL('./app.js', import.meta.url), 'utf8');
+  const context = { Views: {}, readingProgress, document: { getElementById: () => null },
+    Sound: { playCorrect() {}, playWrong() {} }, KanaProgress: { recordAttempt() {} },
+    GDrive: { scheduleStudyStreakSync() {} }, recordStudyActivity() {},
+    STUDY_ACTIVITY_TYPES: { KANA_HANDWRITING: 'kana' } };
+  vm.runInNewContext(source.slice(source.indexOf('Views.kanaPractice ='), source.indexOf('Views.kanaReadingPractice =')), context);
+  const view = context.Views.kanaPractice;
+  const items = ['あ', 'ガ', 'い'].map(character => ({ id:character, character }));
+  Object.assign(view.state, { items, initialTotal: 3, questionMode: 'mixed', index: 0 });
+  const progress = {};
+  const container = { querySelector: selector => selector.endsWith('> span') ? progress : null };
+  const cases = [[79, '下一個假名'], [80, '下一個假名'], [60, '開始錯題補練'], [65, '下一個假名'], [78, '查看練習總結']];
+  for (const [index, [score, caption]] of cases.entries()) {
+    view.state.index = index;
+    view.state.scored = false;
+    view.engine = { score: () => ({ score, strokeCount: 1 }) };
+    const button = {};
+    view.scoreCurrent(container, view.state.items[index], button);
+    assert.equal(button.textContent, caption);
+    if (index >= 3) assert.equal(progress.textContent, `錯題補練 ${index - 2} / 2`);
+  }
+  assert.deepEqual(items.map(kana => kana.character), ['あ','ガ','い','あ','い']);
+  assert.equal(view.state.results.length, 5);
 });
 
 test('ink is drawn immediately even when animation frames never run', async () => {

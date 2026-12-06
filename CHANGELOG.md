@@ -1,3 +1,9 @@
+# V1.6.6 — 2026-12-06
+
+- 五十音讀音新增「弱項練習」。依各假名在統計頁顯示的正確率挑出已練過且低於 90% 的字，可再篩選假名類型、行別及每字練習次數。
+- 顯示符合的假名數與預計題數。原題答錯者在回合末各補練一次，下一回依最新紀錄重新篩選。
+- 本版異動檔名為 `ARCHITECTURE.md`、`CHANGELOG.md`、`README.md`、`app.js`、`background-jobs.js`、`daily-learning.js`、`data-worker.js`、`gemini-client.js`、`index.html`、`kana-data.js`、`kana-reading.js`、`learning-sync.js`、`manifest.json`、`package-lock.json`、`package.json`、`settings-vault.js`、`similar-kana.js`、`storage-status-ui.js`、`storage.js`、`style.css`、`sw.js`、`test-kana-reading.mjs`、`test-release-integration.mjs`、`test-settings-preservation.mjs`、`test-settings-vault.mjs`、`test-voiced-kana.mjs`、`ui-runtime.js`、`version.json`、`word-reading.js`。
+
 # V1.6.5 — 2026-12-01
 
 - 五十音讀音及手寫的混合練習，在原定題目全部做完後追加一輪錯題。拼音答錯或手寫低於 80 分的每道原題補練一次。

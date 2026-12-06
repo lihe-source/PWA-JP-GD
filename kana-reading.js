@@ -1,4 +1,6 @@
-import { legacyAttemptIds } from './japanese-learning.js?v=V1_6_5';
+import { legacyAttemptIds } from './japanese-learning.js?v=V1_6_6';
+
+export const KANA_READING_ACCURACY_TARGET = 90;
 
 const ROMAJI_ALIASES = Object.freeze({
   shi: ['si'],
@@ -150,6 +152,20 @@ export class KanaReadingProgressManager {
   }
 
   getProgress() { return buildKanaReadingProgress(this.getHistory()); }
+
+  getWeakKeys() {
+    const version = this.storage.getCollectionVersion?.(this.historyKey);
+    const canCache = version !== undefined && version !== null;
+    if (canCache && this._weakKeysVersion === version) return this._weakKeys;
+    const keys = new Set(this.getProgress()
+      .filter(item => item.attempts > 0 && item.accuracy < KANA_READING_ACCURACY_TARGET)
+      .map(item => item.key));
+    if (canCache) {
+      this._weakKeysVersion = version;
+      this._weakKeys = keys;
+    }
+    return keys;
+  }
 
   getSummary() {
     const version = this.storage.getCollectionVersion?.(this.historyKey);

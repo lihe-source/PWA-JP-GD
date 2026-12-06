@@ -1,4 +1,4 @@
-import { KANA_STROKES } from './kana-strokes.js?v=V1_6_5';
+import { KANA_STROKES } from './kana-strokes.js?v=V1_6_6';
 
 export const KANA_SCRIPTS = Object.freeze({
   HIRAGANA: 'hiragana',
@@ -132,13 +132,14 @@ export function kanaRowGroupHeading(id) {
 
 export const MIXED_KANA_COUNTS = Object.freeze([30, 50, 70, 100]);
 
-export function normalizeMixedPractice(settings = {}) {
+export function normalizeMixedPractice(settings = {}, { allowWeak = false } = {}) {
+  const modes = allowWeak ? ['repeat', 'mixed', 'weak'] : ['repeat', 'mixed'];
   const rowsFor = script => {
     const rows = settings.mixedRows?.[script];
     return KANA_ROWS.filter(row => Array.isArray(rows) && rows.includes(row.id)).map(row => row.id);
   };
   return {
-    questionMode: settings.questionMode === 'mixed' ? 'mixed' : 'repeat',
+    questionMode: modes.includes(settings.questionMode) ? settings.questionMode : 'repeat',
     mixedCount: MIXED_KANA_COUNTS.includes(settings.mixedCount) ? settings.mixedCount : 30,
     mixedRows: { hiragana: rowsFor('hiragana'), katakana: rowsFor('katakana') }
   };

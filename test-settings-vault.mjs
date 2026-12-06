@@ -95,3 +95,15 @@ test('old and new kana settings validate and mixed practice settings survive enc
     assert.throws(() => validateSettings({ ...original, kanaReadingPreferencesV1:JSON.stringify({...prefs,...mixed,...patch}) }));
   }
 });
+
+test('weak mode is portable for kana reading and invalid for handwriting', () => {
+  const original = fixture();
+  original.kanaReadingPreferencesV1 = JSON.stringify({
+    ...JSON.parse(original.kanaReadingPreferencesV1), questionMode: 'weak'
+  });
+  assert.deepEqual(validateSettings(original), original);
+  original.kanaPracticePreferencesV1 = JSON.stringify({
+    ...JSON.parse(original.kanaPracticePreferencesV1), questionMode: 'weak'
+  });
+  assert.throws(() => validateSettings(original));
+});

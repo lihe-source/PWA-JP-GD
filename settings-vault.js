@@ -1,4 +1,4 @@
-import { KANA_ROWS, MIXED_KANA_COUNTS } from './kana-data.js?v=V1_6_5';
+import { KANA_ROWS, MIXED_KANA_COUNTS } from './kana-data.js?v=V1_6_6';
 // Portable settings only. Never include OAuth tokens, device identities or learning records.
 const FORMAT = 'japanese-pwa-settings';
 const ITERATIONS = 600000;
@@ -12,10 +12,11 @@ const object = value => value && typeof value === 'object' && !Array.isArray(val
 const script = choices(['hiragana','katakana','both']);
 const repeat = choices([1,2,3,5,10]);
 const bool = value => typeof value === 'boolean';
-function validMixedSettings(v) {
+function validMixedSettings(v, { allowWeak = false } = {}) {
+  const modes = allowWeak ? ['repeat', 'mixed', 'weak'] : ['repeat', 'mixed'];
   const validRows = value => Array.isArray(value) && value.length <= KANA_ROWS.length &&
     value.every(id => KANA_ROWS.some(row => row.id === id)) && new Set(value).size === value.length;
-  return (v.questionMode === undefined || ['repeat', 'mixed'].includes(v.questionMode)) &&
+  return (v.questionMode === undefined || modes.includes(v.questionMode)) &&
     (v.mixedCount === undefined || MIXED_KANA_COUNTS.includes(v.mixedCount)) &&
     (v.mixedRows === undefined || (object(v.mixedRows) && validRows(v.mixedRows.hiragana) && validRows(v.mixedRows.katakana)));
 }
@@ -35,7 +36,7 @@ const rules = {
   dailyLearningPreferencesV1: jsonSetting(v => choices(['database','level'])(v.source) && rows(v.rows) && object(v.scriptRows) && rows(v.scriptRows.hiragana) && rows(v.scriptRows.katakana)),
   wordPracticePreferencesV1: jsonSetting(v => choices([5,10,15,20,25,30])(v.count) && choices(['newest','all'])(v.order)),
   kanaPracticePreferencesV1: jsonSetting(v => validMixedSettings(v) && script(v.script) && rows(v.rows) && repeat(v.repeat) && choices(['trace','copy','recall'])(v.mode) && choices([0,5,10,20])(v.count) && bool(v.weakOnly) && choices(['auto','phone','tablet'])(v.layout) && choices(['auto','pen','touch'])(v.inputMode) && bool(v.diagnostics) && bool(v.autoSpeak)),
-  kanaReadingPreferencesV1: jsonSetting(v => validMixedSettings(v) && script(v.script) && rows(v.rows) && repeat(v.repeat)),
+  kanaReadingPreferencesV1: jsonSetting(v => validMixedSettings(v, { allowWeak: true }) && script(v.script) && rows(v.rows) && repeat(v.repeat)),
   wordReadingPreferencesV1: jsonSetting(v => script(v.script) && rows(v.rows) && choices([5,10,15,20,25,30])(v.count))
 };
 export const SETTINGS_GROUPS = {

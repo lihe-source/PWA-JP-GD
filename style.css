@@ -4611,7 +4611,7 @@ body { background: var(--bg); }
 }
 .study-streak-card::after {
   display: block; z-index: -1; inset: 0 0 auto auto; width: 112px; height: 112px;
-  border-radius: 0; background: url('icon-192.png?v=V1_6_5') center / cover;
+  border-radius: 0; background: url('icon-192.png?v=V1_6_6') center / cover;
   mask-image: radial-gradient(ellipse closest-side,#000 75%,transparent 100%);
   mix-blend-mode: lighten;
 }
@@ -4855,6 +4855,8 @@ body { background: var(--bg); }
 .mixed-kana-setup .option-label { margin: 10px 0 5px; }
 .question-mode-options, .mixed-count-options { display: grid; gap: 6px; }
 .question-mode-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.kana-reading-page .question-mode-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.kana-reading-page .question-mode-options .chip { min-height: 45px; padding-inline: 4px; }
 .mixed-count-options { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .question-mode-options button, .mixed-kana-setup button { min-height: 44px; }
 .mixed-row-picker { padding: 0 8px; border-bottom: 1px solid var(--border); }

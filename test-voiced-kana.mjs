@@ -94,10 +94,11 @@ test('all three practice preferences survive full backup and restore with voiced
   vm.runInNewContext(app.slice(app.indexOf('const DB = {'), app.indexOf('\nfunction getOrCreateJapaneseDeviceId()'))+'\nthis.db = DB;',context);
   const db=context.db;
   db.saveKanaPracticePreferences({script:'katakana',rows:['ga','pa'],repeat:3,questionMode:'mixed',mixedRows:{hiragana:['ka'],katakana:['ga']},mixedCount:70});
-  db.saveKanaReadingPreferences({script:'both',rows:['da','za'],repeat:5});
+  db.saveKanaReadingPreferences({script:'both',rows:['da','za'],repeat:5,questionMode:'weak'});
   db.saveWordReadingPreferences({script:'hiragana',rows:['ba','pa'],count:10});
   db.saveDailyLearningPreferences({source:'level',scriptRows:{hiragana:['ga'],katakana:['pa']}});
   const bundle=JSON.parse(JSON.stringify(db.getPracticePreferenceBundle()));
+  assert.equal(bundle.kanaReading.questionMode, 'weak');
   assert.equal(bundle.kanaPractice.mixedCount, 70);
   assert.deepEqual(bundle.kanaPractice.mixedRows, {hiragana:['ka'],katakana:['ga']});
   const backup=BackupSchema.attach({preferences:[{practice:bundle}]});

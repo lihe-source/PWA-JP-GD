@@ -146,6 +146,47 @@ test('mixed reading with all correct answers skips the review round', () => {
   assert.equal(session.view.state.items.length, 2);
 });
 
+test('weak kana follow the displayed 90% boundary and update after new attempts or cleared history', () => {
+  let records = [];
+  let version = 0;
+  const store = {
+    getCollectionVersion: () => version,
+    getRecordCollection: () => records,
+    appendRecord(_key, entry) { records.push(entry); version += 1; },
+    replaceRecordCollection(_key, entries) { records = entries; version += 1; }
+  };
+  const manager = new KanaReadingProgressManager(store);
+  const setScores = (character, total, correct) => {
+    for (let i = 0; i < total; i++) manager.recordAttempt(kana(character), 'a', i < correct);
+  };
+  assert.equal(manager.getWeakKeys().size, 0);
+  setScores('あ', 10, 8);
+  setScores('ア', 10, 9);
+  setScores('ぴ', 19, 17);
+  setScores('パ', 48, 43);
+  assert.deepEqual(manager.getWeakKeys(), new Set(['hiragana:あ', 'hiragana:ぴ']));
+  assert.ok(!manager.getWeakKeys().has('hiragana:い'));
+  assert.equal(manager.getProgress().find(item => item.character === 'パ').accuracy, 90);
+  setScores('あ', 10, 10);
+  assert.deepEqual(manager.getWeakKeys(), new Set(['hiragana:ぴ']));
+  manager.saveHistory([]);
+  assert.equal(manager.getWeakKeys().size, 0);
+});
+
+test('weak reading uses the one-round retry rule and retains the first-attempt score', () => {
+  const s = readingSession(['ガ', 'ぴ']);
+  s.view.state.questionMode = 'weak';
+  s.submit('ka');
+  s.submit('pi');
+  assert.match(s.elements.get('kana-reading-progress-text').textContent, /錯題補練 1 \/ 1/);
+  s.submit('ka');
+  s.advance();
+  assert.equal(s.finished, true);
+  assert.equal(s.records.length, 3);
+  assert.equal(s.view.state.items.length, 3);
+  assert.equal(firstAttemptSummary(s.view.state.results, s.view.state.initialTotal).accuracy, 50);
+});
+
 function answerSoundHarness(play) {
   const source = readFileSync(new URL('./app.js', import.meta.url), 'utf8');
   const files = [];

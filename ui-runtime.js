@@ -7,7 +7,7 @@ export function escapeHTML(value) {
 export function readingProgress(label, state) {
   const extra = Math.max(0, state.items.length - state.initialTotal);
   const position = Math.min(state.index + 1, state.items.length);
-  if (state.questionMode === 'mixed') {
+  if (['mixed', 'weak'].includes(state.questionMode)) {
     if (position > state.initialTotal) return `錯題補練 ${position - state.initialTotal} / ${extra}`;
     return `${label} ${position} / ${state.initialTotal}${extra ? ` · 待補練 ${extra} 題` : ''}`;
   }

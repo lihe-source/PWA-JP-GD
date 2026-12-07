@@ -1,3 +1,11 @@
+# V1.6.7 — 2026-12-07
+
+- 設定頁的「帳戶與雲端」移到最上方，收合時也顯示帳戶與最近備份或還原狀況。版本資訊、檢查更新及五種介面配色移至頁底。
+- 單字拼寫顯示中文與羅馬拼音。可輸入平假名或片假名，濁點、半濁點各占一格。可使用輔助按鍵逐格輸入和刪除，也可直接輸入帶符號的假名。
+- 日文輸入法選字確認後才判分。顯示答案、重打和錯題清單使用相同讀音。缺少必要資料的項目顯示略過筆數，原單字與紀錄保留。
+- 延用現有資料庫及提醒服務，啟動時會自動檢查更新。
+- 本版異動檔名為 `ARCHITECTURE.md`、`CHANGELOG.md`、`README.md`、`app.js`、`background-jobs.js`、`daily-learning.js`、`data-worker.js`、`gemini-client.js`、`index.html`、`kana-data.js`、`kana-reading.js`、`learning-sync.js`、`manifest.json`、`package-lock.json`、`package.json`、`settings-vault.js`、`similar-kana.js`、`storage-status-ui.js`、`storage.js`、`style.css`、`sw.js`、`test-release-integration.mjs`、`test-settings-preservation.mjs`、`test-word-reading.mjs`、`version.json`、`word-reading.js`。
+
 # V1.6.6 — 2026-12-06
 
 - 五十音讀音新增「弱項練習」。依各假名在統計頁顯示的正確率挑出已練過且低於 90% 的字，可再篩選假名類型、行別及每字練習次數。

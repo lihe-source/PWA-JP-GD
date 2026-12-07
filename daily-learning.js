@@ -1,4 +1,4 @@
-import { KANA_ROWS } from './kana-data.js?v=V1_6_6';
+import { KANA_ROWS } from './kana-data.js?v=V1_6_7';
 
 export const DAILY_LEARNING_SOURCES = Object.freeze({
   DATABASE: 'database',

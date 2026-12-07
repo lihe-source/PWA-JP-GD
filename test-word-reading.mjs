@@ -1,7 +1,7 @@
 import { readingProgress, readingFeedback, firstAttemptSummary } from './ui-runtime.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { makeWordReadingPool, buildWordReadingQuestions, checkWordReadingAnswer, WordReadingProgressManager, mergeWordReadingHistory } from './word-reading.js';
+import { makeSpellingPool, spellingCells, matchesSpelling, makeWordReadingPool, buildWordReadingQuestions, checkWordReadingAnswer, WordReadingProgressManager, mergeWordReadingHistory } from './word-reading.js';
 import { BackupSchema } from './backup-schema.js';
 import { mergeLearningStates } from './learning-sync.js';
 import { readFileSync } from 'node:fs';
@@ -131,4 +131,35 @@ test('cross-device learning state merges word answers without duplication', () =
   const merged = mergeLearningStates(phone, tablet);
   assert.deepEqual(merged.wordReadingHistory.map(item => item.id), ['tablet-answer', 'phone-answer']);
   assert.equal(mergeLearningStates(merged, phone).wordReadingHistory.length, 2);
+});
+
+test('spelling builds prompts from the meaning and kana, retaining word identity and original script', () => {
+  const source = [
+    {id:'1', english:'学校', phonetic:'がっこう', chinese:'學校'},
+    {id:'2', english:'パン', reading:'ぱん', chinese:'麵包'},
+    {id:'3', english:'コーヒー', romaji:'kōhī', chinese:'咖啡'},
+    {id:'4', english:'傘', chinese:'傘'},
+    {id:'5', english:'茶', reading:'ちゃ'},
+    {id:'6', english:'日本語', reading:'にほんご', romaji:'日本語', chinese:'日文'}
+  ];
+  const questions = makeSpellingPool(source);
+  assert.deepEqual(questions.map(q => [q.id, q.spelling.reading, q.spelling.romaji, q.spelling.cells]), [
+    ['1','がっこう','gakkou','か゛っこう'], ['2','パン','pan','ハ゜ン'],
+    ['3','コーヒー','kōhī','コーヒー'], ['6','にほんご','nihongo','にほんこ゛']
+  ]);
+  assert.equal(source[0].spelling, undefined);
+});
+test('kana input accepts independent marks, composed IME kana and half-width kana', () => {
+  for (const raw of ['ぱが', 'は゜か゛', 'は\u309aか\u3099', 'ハ゜カ゛', 'ﾊﾟｶﾞ', 'パガ']) {
+    assert.equal(matchesSpelling(raw,'は゜か゛'), true, raw);
+    assert.equal(spellingCells(raw).length, 4);
+    assert.equal(spellingCells(spellingCells(raw)), spellingCells(raw));
+  }
+  assert.equal(spellingCells('ヴァイオリン'), 'ウ゛ァイオリン');
+  assert.equal(spellingCells('ぎゅうにゅう'), 'き゛ゅうにゅう');
+});
+test('kana grading distinguishes mark types, missing marks, extra text, small kana and long vowels', () => {
+  for (const raw of ['ばん','はん','ぱんん','ぱーん','pan','麵包']) assert.equal(matchesSpelling(raw,'パン'), false);
+  assert.equal(matchesSpelling('がつこう','がっこう'), false);
+  assert.equal(matchesSpelling('',''),false);
 });

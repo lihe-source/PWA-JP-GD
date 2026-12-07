@@ -1,7 +1,43 @@
-import { kanaToRomaji, readingMatchesRows, katakanaToHiragana } from './daily-learning.js?v=V1_6_6';
-import { toKatakana } from './japanese-learning.js?v=V1_6_6';
-import { normalizeRomajiAnswer } from './kana-reading.js?v=V1_6_6';
-import { KANA_ROWS } from './kana-data.js?v=V1_6_6';
+import { kanaToRomaji, readingMatchesRows, katakanaToHiragana } from './daily-learning.js?v=V1_6_7';
+import { toKatakana, toHiragana, normalizeJapaneseAnswer } from './japanese-learning.js?v=V1_6_7';
+import { normalizeRomajiAnswer } from './kana-reading.js?v=V1_6_7';
+import { KANA_ROWS } from './kana-data.js?v=V1_6_7';
+
+// A box is a kana base, a small kana, a long vowel, or one visible mark.
+// NFKC folds half-width kana. Use spacing marks for an independent glyph in each box.
+export function spellingCells(value) {
+  return normalizeJapaneseAnswer(value).normalize('NFD')
+    .replace(/\u3099/g, '゛').replace(/\u309a/g, '゜');
+}
+
+export function matchesSpelling(input, answer) {
+  return !!answer && toHiragana(spellingCells(input)) === toHiragana(spellingCells(answer));
+}
+
+export function makeSpellingPool(words) {
+  const pool = [];
+  for (const word of words) {
+    const chinese = String(word?.chinese || word?.meaningZh || '').trim();
+    if (!chinese) continue;
+    const surface = word.english || word.japanese || '';
+    // Keep a kana-only word's original script when it agrees with its reading.
+    const candidates = [word.reading, word.phonetic, word.kana, surface];
+    for (const value of candidates) {
+      if (!value) continue;
+      const kana = normalizeJapaneseAnswer(value).normalize('NFC');
+      if (!/^[ぁ-ゖァ-ヶ][ぁ-ゖァ-ヶー]*$/.test(kana)) continue;
+      const original = normalizeJapaneseAnswer(surface).normalize('NFC');
+      const reading = toHiragana(original) === toHiragana(kana) ? original : kana;
+      const provided = String(word.romaji || '').normalize('NFKC').trim();
+      const romaji = /[a-zA-Zāīūēōâîûêô]/i.test(provided) && /^[\p{Script=Latin}\p{M}\s’'.-]+$/u.test(provided)
+        ? provided : kanaToRomaji(reading);
+      if (!romaji || /[ぁ-ヿ]/.test(romaji)) continue;
+      pool.push({ ...word, english: surface || reading, chinese, spelling: { reading, romaji, cells: spellingCells(reading) } });
+      break;
+    }
+  }
+  return pool;
+}
 
 const ROW_IDS = new Set(KANA_ROWS.map(row => row.id));
 export const WORD_READING_COUNTS = Object.freeze([5, 10, 15, 20, 25, 30]);

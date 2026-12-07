@@ -1,5 +1,5 @@
-import { DAILY_LEARNING_SOURCES, normalizeDailyLearningPreferences, parseDailyVocabularyResponse, parseGeneratedSentenceResponse, selectedLearningRows, hiraganaToKatakana, validateGeneratedSentence } from './daily-learning.js?v=V1_6_6';
-import { normalizeJapaneseAnswer } from './japanese-learning.js?v=V1_6_6';
+import { DAILY_LEARNING_SOURCES, normalizeDailyLearningPreferences, parseDailyVocabularyResponse, parseGeneratedSentenceResponse, selectedLearningRows, hiraganaToKatakana, validateGeneratedSentence } from './daily-learning.js?v=V1_6_7';
+import { normalizeJapaneseAnswer } from './japanese-learning.js?v=V1_6_7';
 export function createGeminiClient(DB) {
 return {
   _modelCatalog: null,

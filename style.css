@@ -4611,7 +4611,7 @@ body { background: var(--bg); }
 }
 .study-streak-card::after {
   display: block; z-index: -1; inset: 0 0 auto auto; width: 112px; height: 112px;
-  border-radius: 0; background: url('icon-192.png?v=V1_6_6') center / cover;
+  border-radius: 0; background: url('icon-192.png?v=V1_6_7') center / cover;
   mask-image: radial-gradient(ellipse closest-side,#000 75%,transparent 100%);
   mix-blend-mode: lighten;
 }
@@ -4864,3 +4864,30 @@ body { background: var(--bg); }
 .mixed-kana-status { margin: 8px 0; color: var(--text-muted); font-size: 13px; }
 .kana-setup-page [hidden] { display: none !important; }
 .kana-setup-grid:has(> .kana-script-group[hidden]) { display: block; }
+
+/* Keep account status visible even with the Drive controls folded. */
+.settings-category[data-category="cloud"] > summary > span { min-width: 0; }
+.settings-category > summary .fb-status-row { margin: 0 !important; padding: 3px 0; }
+.settings-category > summary .fb-last-sync { margin: 0 !important; padding: 0; background: transparent; font-size: 12px; }
+.settings-wrap + .release-panel { margin-top: 14px; }
+.release-panel #check-update-btn { min-height: 45px; }
+
+/* One kana or spacing mark per box. Long readings can wrap on narrow phones. */
+.kana-spelling { padding: 14px 14px 10px; }
+.kana-spelling .quiz-word-info { margin-bottom: 13px; overflow-wrap: anywhere; }
+.kana-spelling .quiz-phonetic-row { justify-content: center; gap: 8px; margin: 2px 0; }
+.kana-spelling .quiz-phonetic { color: var(--primary); margin: 0; font: 700 21px/1.25 system-ui, sans-serif; }
+.kana-spelling .tts-inline-btn { width: 45px; height: 45px; margin: 0; }
+.kana-spelling .quiz-hint { margin: 3px 0; }
+.kana-spelling .letter-input-wrap { margin-bottom: 12px; gap: 5px; }
+.kana-spelling .letter-box-vis { width: clamp(35px, 9.7vw, 46px); height: 47px; font: 600 24px/1 system-ui, sans-serif; }
+.kana-spelling .letter-box-vis[data-mark] { padding: 13px 0 0 9px; font-size: 27px; }
+.kana-spelling-tools { display: grid; grid-template-columns: 1fr 1.12fr 1fr; gap: 7px; max-width: 420px; margin: 0 auto; }
+.kana-spelling-tools[hidden] { display: none; }
+.kana-spelling-tools .btn-secondary { display: flex; align-items: center; justify-content: center; padding: 4px 2px; min-height: 45px; font-size: 14px; gap: 2px; touch-action: manipulation; }
+.kana-spelling-tools b { font-size: 22px; line-height: 1; color: var(--primary); transform: translate(4px, 5px); }
+.kana-spelling + .quiz-actions { gap: 6px; overflow-wrap: anywhere; }
+.kana-spelling + .quiz-actions button { min-height: 45px; }
+.practice-keyboard .kana-spelling { padding-block: 5px 8px; }
+.practice-keyboard .kana-spelling .quiz-word-info { margin-bottom: 8px; }
+.practice-keyboard .kana-spelling .letter-input-wrap { margin-bottom: 8px; }

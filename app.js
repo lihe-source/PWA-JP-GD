@@ -1,38 +1,38 @@
-import { SIMILAR_KANA_GROUPS, SMALL_TSU, similarKanaPool, similarKanaQuestions } from './similar-kana.js?v=V1_6_6';
-import { cloudError, driveReadFetch, sessionValue, setSessionValue, verifyDriveReceipt } from './cloud-runtime.js?v=V1_6_6';
-import { ViewWorkManager, preserveSettingsView, readArray, createToastController } from './interaction-runtime.js?v=V1_6_6';
-import { createGeminiClient } from './gemini-client.js?v=V1_6_6';
-import { BackgroundJobs } from './background-jobs.js?v=V1_6_6';
-import { readingProgress, readingFeedback, firstAttemptSummary, setupPracticeViewport, applyColorTheme, themePickerMarkup, createModalFocusManager, mountSettingsGroups, enhanceKeyboardOptions, uiIcon } from './ui-runtime.js?v=V1_6_6';
-import { mountSettingsVault, applySettings } from './settings-vault.js?v=V1_6_6';
+import { SIMILAR_KANA_GROUPS, SMALL_TSU, similarKanaPool, similarKanaQuestions } from './similar-kana.js?v=V1_6_7';
+import { cloudError, driveReadFetch, sessionValue, setSessionValue, verifyDriveReceipt } from './cloud-runtime.js?v=V1_6_7';
+import { ViewWorkManager, preserveSettingsView, readArray, createToastController } from './interaction-runtime.js?v=V1_6_7';
+import { createGeminiClient } from './gemini-client.js?v=V1_6_7';
+import { BackgroundJobs } from './background-jobs.js?v=V1_6_7';
+import { readingProgress, readingFeedback, firstAttemptSummary, setupPracticeViewport, applyColorTheme, themePickerMarkup, createModalFocusManager, mountSettingsGroups, enhanceKeyboardOptions, uiIcon } from './ui-runtime.js?v=V1_6_7';
+import { mountSettingsVault, applySettings } from './settings-vault.js?v=V1_6_7';
 let settingsVaultBusy = false;
-import { syncLearningState, mergeLearningStates, mergeDeletedRecords, escapeDriveQuery } from './learning-sync.js?v=V1_6_6';
-import { canUpdateApp, isPracticeActive } from './practice-lifecycle.js?v=V1_6_6';
-import { mountStorageStatus } from './storage-status-ui.js?v=V1_6_6';
+import { syncLearningState, mergeLearningStates, mergeDeletedRecords, escapeDriveQuery } from './learning-sync.js?v=V1_6_7';
+import { canUpdateApp, isPracticeActive } from './practice-lifecycle.js?v=V1_6_7';
+import { mountStorageStatus } from './storage-status-ui.js?v=V1_6_7';
 let StorageUI = null;
-import { AppStorage } from './storage.js?v=V1_6_6';
-import { BackupSchema, mergePracticeHistory } from './backup-schema.js?v=V1_6_6';
-import { VersionManager } from './version-manager.js?v=V1_6_6';
-import { TrendChart } from './chart-renderer.js?v=V1_6_6';
-import { PUSH_CONFIG } from './push-config.js?v=V1_6_6';
-import { ReminderManager, reminderErrorMessage } from './reminder-manager.js?v=V1_6_6';
-import { StudyStreakManager, STUDY_ACTIVITY_TYPES, STUDY_DAYS_CSV_HEADER, mergeStudyDays, dateKeyFor } from './study-streak.js?v=V1_6_6';
-import { JAPANESE_DEFAULTS, KanaProgressManager, buildKanaProgress, mergeHandwritingHistory, normalizeJapaneseAnswer, normalizeJapaneseWord, resolveWritingLayout } from './japanese-learning.js?v=V1_6_6';
-import { BASIC_KANA, MIXED_KANA_COUNTS, buildMixedKanaPractice, mixedKanaPool, normalizeMixedPractice, KANA_REPEAT_OPTIONS, KANA_ROWS, kanaRowLabel, kanaRowGroupHeading, buildRepeatedKanaPractice, getKanaSet } from './kana-data.js?v=V1_6_6';
-import { HandwritingEngine } from './handwriting-engine.js?v=V1_6_6';
-import { DAILY_LEARNING_SOURCES, LEARNING_KANA_ROWS, dailyLearningSignature, normalizeDailyLearningPreferences, normalizeDailyVocabulary, parseDailyVocabularyResponse, parseGeneratedSentenceResponse, selectedLearningRowLabel, selectedLearningRows, selectedLearningPreferenceLabel, hiraganaToKatakana, splitTargetMatches, validateGeneratedSentence, validateStoredGeneratedSentence } from './daily-learning.js?v=V1_6_6';
-import { KANA_READING_ACCURACY_TARGET, KanaReadingProgressManager, checkKanaReadingAnswer } from './kana-reading.js?v=V1_6_6';
-import { WordReadingProgressManager, WORD_READING_COUNTS, normalizeWordReadingPreferences, makeWordReadingPool, buildWordReadingQuestions, checkWordReadingAnswer } from './word-reading.js?v=V1_6_6';
+import { AppStorage } from './storage.js?v=V1_6_7';
+import { BackupSchema, mergePracticeHistory } from './backup-schema.js?v=V1_6_7';
+import { VersionManager } from './version-manager.js?v=V1_6_7';
+import { TrendChart } from './chart-renderer.js?v=V1_6_7';
+import { PUSH_CONFIG } from './push-config.js?v=V1_6_7';
+import { ReminderManager, reminderErrorMessage } from './reminder-manager.js?v=V1_6_7';
+import { StudyStreakManager, STUDY_ACTIVITY_TYPES, STUDY_DAYS_CSV_HEADER, mergeStudyDays, dateKeyFor } from './study-streak.js?v=V1_6_7';
+import { JAPANESE_DEFAULTS, KanaProgressManager, buildKanaProgress, mergeHandwritingHistory, normalizeJapaneseAnswer, normalizeJapaneseWord, resolveWritingLayout } from './japanese-learning.js?v=V1_6_7';
+import { BASIC_KANA, MIXED_KANA_COUNTS, buildMixedKanaPractice, mixedKanaPool, normalizeMixedPractice, KANA_REPEAT_OPTIONS, KANA_ROWS, kanaRowLabel, kanaRowGroupHeading, buildRepeatedKanaPractice, getKanaSet } from './kana-data.js?v=V1_6_7';
+import { HandwritingEngine } from './handwriting-engine.js?v=V1_6_7';
+import { DAILY_LEARNING_SOURCES, LEARNING_KANA_ROWS, dailyLearningSignature, normalizeDailyLearningPreferences, normalizeDailyVocabulary, parseDailyVocabularyResponse, parseGeneratedSentenceResponse, selectedLearningRowLabel, selectedLearningRows, selectedLearningPreferenceLabel, hiraganaToKatakana, splitTargetMatches, validateGeneratedSentence, validateStoredGeneratedSentence } from './daily-learning.js?v=V1_6_7';
+import { KANA_READING_ACCURACY_TARGET, KanaReadingProgressManager, checkKanaReadingAnswer } from './kana-reading.js?v=V1_6_7';
+import { makeSpellingPool, matchesSpelling, spellingCells, WordReadingProgressManager, WORD_READING_COUNTS, normalizeWordReadingPreferences, makeWordReadingPool, buildWordReadingQuestions, checkWordReadingAnswer } from './word-reading.js?v=V1_6_7';
 
 // ===========================
-// 日本語練習 PWA - app.js V1_6_6
-// V1.6.6：五十音讀音弱項練習
+// 日本語練習 PWA - app.js V1_6_7
+// V1.6.7：單字假名拼寫與設定頁排序
 // ===========================
 
 const ViewWork = new ViewWorkManager();
-const APP_VERSION = 'V1_6_6';
-const APP_DISPLAY_VERSION = 'V1.6.6';
-const APP_CACHE_VERSION = 'Japanese-PWA-V1_6_6';
+const APP_VERSION = 'V1_6_7';
+const APP_DISPLAY_VERSION = 'V1.6.7';
+const APP_CACHE_VERSION = 'Japanese-PWA-V1_6_7';
 const canActivateAppUpdate = () => canUpdateApp({
   document, router: Router, storage: AppStorage,
   cloudBusy: settingsVaultBusy || ViewWork.busy || BackgroundJobs.busy || !!GDrive._streakSyncPromise || !!GDrive._restoreInProgress || !!GDrive._uploadInProgress ||
@@ -43,7 +43,7 @@ const canActivateAppUpdate = () => canUpdateApp({
 const AppUpdater = new VersionManager({
   currentVersion: APP_VERSION,
   displayVersion: APP_DISPLAY_VERSION,
-  currentBuild: 2026120601,
+  currentBuild: 2026120701,
   cachePrefix: 'Japanese-PWA-',
   versionUrl: './version.json',
   storage: AppStorage,
@@ -2491,8 +2491,8 @@ function todayStr() {
   const d = new Date();
   return `${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}`;
 }
-function selectWords(count, mode, boostedIds) {
-  const all = DB.getWords(); if (!all.length) return [];
+function selectWords(count, mode, boostedIds, all = DB.getWords()) {
+  if (!all.length) return [];
   let pool = mode === 'newest' ? [...all].sort((a,b)=>b.id-a.id).slice(0,Math.max(count*2,30)) : [...all];
   const weighted = [];
   pool.forEach(w => { const wt = boostedIds.includes(w.id)?(w.frequencyWeight||1)*3:(w.frequencyWeight||1); for(let i=0;i<wt;i++) weighted.push(w); });
@@ -2714,7 +2714,7 @@ Views.home = {
     container.innerHTML = `
       <div class="home-dashboard">
         <header class="home-brand">
-          <div class="home-brand-name"><img src="icon-192.png?v=V1_6_6" width="40" height="40" alt=""><h1>日文練習</h1></div>
+          <div class="home-brand-name"><img src="icon-192.png?v=V1_6_7" width="40" height="40" alt=""><h1>日文練習</h1></div>
           <button type="button" class="home-account" data-nav="settings" aria-label="開啟帳號與設定">${uiIcon('settings')}<small>${APP_DISPLAY_VERSION}</small></button>
         </header>
         <section class="study-streak-card" aria-labelledby="study-streak-title">
@@ -3387,7 +3387,10 @@ Views.practice = {
     const savedPreferences = DB.getWordPracticePreferences();
     this.state.selectedCount = savedPreferences.count;
     this.state.selectedMode = savedPreferences.order;
-    const totalWords = DB.getWords().length;
+    const words = DB.getWords();
+    const spellingPool = makeSpellingPool(words);
+    const totalWords = spellingPool.length;
+    const skipped = words.length - totalWords;
     const savedDelay = DB.getTtsDelay();
     const orderLabel = this.state.selectedMode === 'newest' ? '最新' : '隨機';
     const delayLabel = savedDelay === 0 ? '立即' : savedDelay < 1000 ? `${savedDelay}ms` : `${savedDelay / 1000}s`;
@@ -3398,7 +3401,7 @@ Views.practice = {
       <section class="practice-compact-card word-practice-setup-card">
         <div class="practice-compact-heading">
           <div class="practice-compact-mark" aria-hidden="true">日</div>
-          <div><h2>單字拼寫練習</h2><p>選擇題數、出題順序與發音延遲後開始練習。</p></div>
+          <div><h2>單字拼寫練習</h2><p>看中文和羅馬拼音，輸入平假名或片假名。濁點、半濁點各占一格。</p></div>
         </div>
         <div class="practice-summary-strip" aria-label="單字拼寫設定摘要">
           <div><strong>${totalWords}</strong><span>題庫</span></div>
@@ -3406,7 +3409,8 @@ Views.practice = {
           <div><strong id="word-summary-order">${orderLabel}</strong><span>順序</span></div>
           <div><strong id="word-summary-delay">${delayLabel}</strong><span>延遲</span></div>
         </div>
-        ${totalWords === 0 ? `<div class="no-api-warning"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>資料庫尚無單字，請先新增單字</div>` : ''}
+        ${skipped ? `<div class="no-api-warning">已略過 ${skipped} 個單字，請在單字庫確認中文、假名讀音與羅馬拼音。</div>` : ''}
+        ${!words.length ? `<div class="no-api-warning"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>資料庫尚無單字，請先新增單字</div>` : ''}
         <div class="option-group practice-compact-group">
           <div class="option-label">練習題數</div>
           <div class="option-chips practice-six-grid">${[5,10,15,20,25,30].map(n=>`<button class="chip ${n===this.state.selectedCount?'selected':''}" data-count="${n}">${n}</button>`).join('')}</div>
@@ -3458,7 +3462,7 @@ Views.practice = {
 
     document.getElementById('start-btn').addEventListener('click', () => {
       void Sound.unlock(); // Prime AudioContext on user gesture before quiz starts
-      const selected = selectWords(state.selectedCount, state.selectedMode, DB.getBoostedWords());
+      const selected = selectWords(state.selectedCount, state.selectedMode, DB.getBoostedWords(), spellingPool);
       if (!selected.length) { showToast('沒有可練習的單字'); return; }
       state.words = selected; state.currentIdx = 0; state.wrongWords = []; state.phase = 'quiz';
       state.showAnswer = false; state.waitingRetype = false;
@@ -3475,9 +3479,14 @@ Views.practice = {
         <div class="progress-label"><span id="progress-text">進度 1 / ${this.state.words.length}</span><span id="progress-pct">0%</span></div>
         <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="transform:scaleX(0)"></div></div>
       </div>
-      <div class="quiz-area">
+      <div class="quiz-area kana-spelling">
         <div class="quiz-word-info" id="quiz-word-info"></div>
-        <div class="letter-input-wrap" id="letter-wrap"></div>
+        <div class="letter-input-wrap" id="letter-wrap" lang="ja"></div>
+        <div class="kana-spelling-tools" role="group" aria-label="假名輸入輔助">
+          <button type="button" class="btn-secondary" data-kana-key="゛"><b lang="ja">゛</b>濁點</button>
+          <button type="button" class="btn-secondary" data-kana-key="゜"><b lang="ja">゜</b>半濁點</button>
+          <button type="button" class="btn-secondary" data-kana-key="delete">刪一格</button>
+        </div>
       </div>
       <div class="quiz-actions" id="quiz-actions"></div>
     `;
@@ -3498,6 +3507,8 @@ Views.practice = {
       ghost.setAttribute('spellcheck','false');
       ghost.setAttribute('inputmode','text');
       ghost.setAttribute('lang','ja');
+      ghost.setAttribute('aria-label','輸入平假名或片假名');
+      ghost.setAttribute('aria-describedby','spelling-hint');
       ghost.setAttribute('enterkeyhint','done');
       ghost.setAttribute('name', 'quiz-' + Date.now()); // unique name prevents browser autocomplete
       document.querySelector('.quiz-area').appendChild(ghost);
@@ -3522,21 +3533,20 @@ Views.practice = {
     if (wordInfo) {
       const ttsOn = TTS.enabled;
       wordInfo.innerHTML = `
-        <div class="quiz-chinese">${word.chinese}</div>
+        <div class="quiz-chinese">${escapeHTML(word.chinese)}</div>
         <div class="quiz-phonetic-row">
-          <span class="quiz-pos">${word.partOfSpeech}</span>
-          ${word.phonetic ? `<span class="quiz-phonetic">/${word.phonetic}/</span>` : ''}
+          <span class="quiz-phonetic" lang="ja-Latn">${escapeHTML(word.spelling.romaji)}</span>
           <button class="tts-inline-btn ${ttsOn?'':'tts-off'}" id="tts-replay-btn" title="${ttsOn?'再聽一次':'發音已關閉'}">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>${ttsOn?`<path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>`:`<line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>`}</svg>
           </button>
         </div>
-        <div class="quiz-hint">${Array.from(this._norm(word.english)).length} 個字</div>
+        <div class="quiz-hint" id="spelling-hint" role="status"></div>
       `;
       document.getElementById('tts-replay-btn')?.addEventListener('click', () => {
         this._clearTimer('_ttsTimer');
         TTS.cancelPending();
         if (TTS.enabled) {
-          TTS.speakWhenReady(word.english, 0.75);
+          TTS.speakWhenReady(word.spelling.reading, 0.75);
         } else {
           TTS.enabled = true;
           this.renderQuiz(container); // re-render to update icon state
@@ -3553,7 +3563,7 @@ Views.practice = {
     this._ttsTimer = setTimeout(() => {
       this._ttsTimer = null;
       if (questionToken !== this._questionToken || state.words[state.currentIdx] !== word) return;
-      TTS.speakWhenReady(word.english, 0.82);
+      TTS.speakWhenReady(word.spelling.reading, 0.82);
     }, ttsDelay);
   },
   buildLetterBoxes(word, container) {
@@ -3561,44 +3571,14 @@ Views.practice = {
     const ghost = this._ghost;
     if (!wrap || !ghost) return;
 
-    const wordParts = String(word.english || '').split(/\s+/).map(part => this._norm(part)).filter(Boolean);
-    const totalLetters = Array.from(this._norm(word.english)).length;
-    const GAP = 4;
-    const PADDING = 48;
-    const maxWidth = (window.innerWidth || 390) - PADDING;
-    const longestPartLetters = Math.max(...wordParts.map(part => Array.from(this._norm(part)).length || 1));
-    const maxBoxSize = Math.floor((maxWidth - GAP * (longestPartLetters - 1)) / longestPartLetters);
-    const boxSize = Math.max(20, Math.min(38, maxBoxSize));
-    const fontSize = Math.round(boxSize * 0.52);
-    const allBoxDivs = [];
+    const correctStr = word.spelling.cells;
+    const maxLen = correctStr.length;
     const fragment = document.createDocumentFragment();
-
-    wordParts.forEach((part, wordIndex) => {
-      if (wordIndex > 0) {
-        const separator = document.createElement('div');
-        separator.className = 'word-separator';
-        separator.textContent = ' ';
-        fragment.appendChild(separator);
-      }
-      const group = document.createElement('div');
-      group.className = 'word-group';
-      [...part].forEach(ch => {
-        const box = document.createElement('div');
-        if (!/\s/.test(ch)) {
-          box.className = 'letter-box-vis';
-          box.style.width = `${boxSize}px`;
-          box.style.height = `${boxSize + 6}px`;
-          box.style.fontSize = `${fontSize}px`;
-          allBoxDivs.push(box);
-        } else {
-          box.className = 'letter-box-sep';
-          box.textContent = ch;
-          box.style.fontSize = `${Math.round(fontSize * 1.1)}px`;
-          box.style.lineHeight = `${boxSize + 6}px`;
-        }
-        group.appendChild(box);
-      });
-      fragment.appendChild(group);
+    const allBoxDivs = Array.from(correctStr, () => {
+      const box = document.createElement('div');
+      box.className = 'letter-box-vis';
+      fragment.appendChild(box);
+      return box;
     });
     wrap.replaceChildren(fragment);
 
@@ -3608,18 +3588,22 @@ Views.practice = {
     this._queuedAdvance = false;
 
     let userInput = '';
+    let committed = '';
     let renderedInput = null;
     let evaluating = false;
     let composing = false;
-    const maxLen = totalLetters;
-    const correctStr = this._norm(word.english);
     const prevCls = new Array(allBoxDivs.length).fill(null);
     const prevTxt = new Array(allBoxDivs.length).fill(null);
 
     ghost.value = '';
     // IME composition temporarily contains romaji; limiting the native input to
     // the answer length would truncate Japanese conversion on iOS/iPadOS.
-    ghost.maxLength = 64;
+    ghost.maxLength = Math.max(128, maxLen * 5);
+    const tools = container.querySelector('.kana-spelling-tools');
+    tools.hidden = false;
+    const hint = container.querySelector('#spelling-hint');
+    const defaultHint = `輸入假名，共 ${maxLen} 格・濁點、半濁點各占一格`;
+    hint.textContent = defaultHint;
 
     const writeBox = (index, state, text) => {
       if (index < 0 || index >= allBoxDivs.length) return;
@@ -3627,6 +3611,7 @@ Views.practice = {
       const className = state ? `letter-box-vis ${state}` : 'letter-box-vis';
       if (prevTxt[index] !== text) {
         box.textContent = text;
+        box.toggleAttribute('data-mark', text === '゛' || text === '゜');
         prevTxt[index] = text;
       }
       if (prevCls[index] !== className) {
@@ -3666,7 +3651,7 @@ Views.practice = {
 
     const updateVisual = (state = 'default') => {
       if (state === 'correct') {
-        for (let i = 0; i < allBoxDivs.length; i++) writeBox(i, 'correct', correctStr[i] || '');
+        for (let i = 0; i < allBoxDivs.length; i++) writeBox(i, 'correct', userInput[i] || '');
         renderedInput = userInput;
         return;
       }
@@ -3678,37 +3663,37 @@ Views.practice = {
       updateDefaultVisual();
     };
 
-    const sanitizeInput = value => normalizeJapaneseAnswer(value);
-    const normalizeInput = value => Array.from(sanitizeInput(value)).slice(0, maxLen).join('');
-
     const evaluate = () => {
       if (userInput.length < maxLen || evaluating) return;
       evaluating = true;
       const snapshot = userInput;
       if (this.state.showAnswer) return;
-      this._canQueueAdvance = snapshot === correctStr;
+      this._canQueueAdvance = matchesSpelling(snapshot, correctStr);
+      if (this._canQueueAdvance) tools.hidden = true;
       // Run answer evaluation inside the native input event. This preserves the
       // iOS user-activation token so AudioContext.resume() and the cue can start
       // immediately after the final character, without adding input latency.
-      if (!this.state.waitingRetype) {
-        this._checkAnswer(word, snapshot, allBoxDivs, container, updateVisual, correctStr, maxLen);
-      } else {
-        this._checkRetype(word, snapshot, allBoxDivs, container, updateVisual, correctStr);
-      }
+      this._checkAnswer(word, this._canQueueAdvance, container, updateVisual);
     };
 
     const applyNativeValue = event => {
       if (this.state.showAnswer || evaluating) return;
       const raw = ghost.value;
-      const sanitized = sanitizeInput(raw);
-      const next = normalizeInput(sanitized);
+      const next = spellingCells(raw);
       const isComposing = composing || !!event?.isComposing;
-
-      // Preserve the keyboard's native casing. Write back only when characters were
-      // actually removed, so auto-capitalisation cannot force an iOS text resync.
-      if (!isComposing && raw !== sanitized) {
-        ghost.value = sanitized;
-        try { ghost.setSelectionRange(sanitized.length, sanitized.length); } catch {}
+      // Never rewrite active IME text. Keep the last committed value so a kanji
+      // conversion or an oversized paste cannot grade a truncated prefix.
+      if (!isComposing) {
+        if (/[^ぁ-ゖァ-ヶー゛゜]/.test(next) || next.length > maxLen) {
+          ghost.value = committed;
+          userInput = committed;
+          updateDefaultVisual();
+          hint.textContent = next.length > maxLen ? '超過格數，請檢查輸入。' : '請切換日文鍵盤，保留假名，勿轉成漢字。';
+          return;
+        }
+        committed = next;
+        hint.textContent = defaultHint;
+        if (raw !== next) ghost.value = next;
       }
 
       const isFirstValidInput = userInput.length === 0 && next.length > 0;
@@ -3731,10 +3716,28 @@ Views.practice = {
     };
     ghost._inputH = event => applyNativeValue(event);
     ghost._compositionStartH = () => { composing = true; };
-    ghost._compositionEndH = event => { composing = false; applyNativeValue(event); };
+    ghost._compositionEndH = () => { composing = false; applyNativeValue(); };
+    tools.onpointerdown = event => event.preventDefault();
+    tools.onmousedown = event => event.preventDefault();
+    tools.onclick = event => {
+      const key = event.target.closest('[data-kana-key]')?.dataset.kanaKey;
+      if (!key || evaluating || this.state.showAnswer) return;
+      this._focusGhost();
+      if (composing) {
+        hint.textContent = '請先確認鍵盤上的假名，再使用輔助按鍵。';
+        return;
+      }
+      if (key !== 'delete' && !/[ぁ-ゖァ-ヶ]$/.test(committed)) {
+        hint.textContent = '請先輸入假名，再加上濁點或半濁點。';
+        return;
+      }
+      ghost.value = key === 'delete' ? committed.slice(0, -1) : committed + key;
+      applyNativeValue();
+    };
     ghost._keydownH = event => {
       if (event.key !== 'Enter' || event.isComposing || event.keyCode === 229) return;
       if (userInput.length < maxLen) {
+        hint.textContent = `還差 ${maxLen - userInput.length} 格，請檢查濁點或半濁點。`;
         event.preventDefault();
       } else if (evaluating && this._canQueueAdvance) {
         event.preventDefault();
@@ -3761,19 +3764,14 @@ Views.practice = {
     this._focusGhost();
     updateDefaultVisual();
   },
-  // Canonical Japanese answer normaliser (NFKC + punctuation/space removal).
-  _norm(s) { return normalizeJapaneseAnswer(s); },
-
-  _checkAnswer(word, typed, allBoxDivs, container, updateVisual, correctStr, maxLen) {
-    // Always recompute from the word itself — guards against any stale closure value
-    const canonical = this._norm(word.english);
-    const isCorrect = this._norm(typed) === canonical;
+  _checkAnswer(word, isCorrect, container, updateVisual) {
     const questionToken = this._questionToken;
     const isCurrentQuestion = () => questionToken === this._questionToken && this.state.words[this.state.currentIdx] === word;
 
     if (isCorrect) {
       // Start audio within the native input event, then move full-word colouring to
       // the next frame so the final typed letter is never delayed.
+      this.state.waitingRetype = false;
       void Sound.playCorrect();
       requestAnimationFrame(() => {
         if (!isCurrentQuestion()) return;
@@ -3794,34 +3792,10 @@ Views.practice = {
         this._retryTimer = null;
         if (!isCurrentQuestion()) return;
         this.buildLetterBoxes(word, container);
-        if (!document.getElementById('show-answer-btn')) {
+        if (!this.state.waitingRetype && !document.getElementById('show-answer-btn')) {
           const actionsEl = document.getElementById('quiz-actions');
           if (actionsEl) { const btn = document.createElement('button'); btn.className='btn-secondary'; btn.id='show-answer-btn'; btn.textContent='顯示答案'; btn.addEventListener('click',()=>this.showAnswer(word,container)); actionsEl.prepend(btn); }
         }
-      }, 800);
-    }
-  },
-  _checkRetype(word, typed, allBoxDivs, container, updateVisual, correctStr) {
-    const isCorrect = this._norm(typed) === this._norm(word.english);
-    const questionToken = this._questionToken;
-    const isCurrentQuestion = () => questionToken === this._questionToken && this.state.words[this.state.currentIdx] === word;
-    if (isCorrect) {
-      void Sound.playCorrect();
-      this.state.waitingRetype = false;
-      requestAnimationFrame(() => {
-        if (!isCurrentQuestion()) return;
-        updateVisual('correct');
-        requestAnimationFrame(() => {
-          if (isCurrentQuestion()) this.showNextBtn(word, container);
-        });
-      });
-    } else {
-      void Sound.playWrong();
-      requestAnimationFrame(() => { if (isCurrentQuestion()) updateVisual('wrong'); });
-      this._clearTimer('_retryTimer');
-      this._retryTimer = setTimeout(() => {
-        this._retryTimer = null;
-        if (isCurrentQuestion()) this.buildLetterBoxes(word, container);
       }, 800);
     }
   },
@@ -3835,13 +3809,17 @@ Views.practice = {
       state.wrongWords.push(word);
       this._recordWrong(word);
     }
-    const correctStr = this._norm(word.english);
+    const correctStr = word.spelling.cells;
     const actionsEl  = document.getElementById('quiz-actions');
     const boxes      = document.querySelectorAll('.letter-box-vis');
     // Flash correct letters in red
-    boxes.forEach((box,i) => { box.className='letter-box-vis wrong'; box.textContent=correctStr[i]||''; });
+    boxes.forEach((box,i) => {
+      box.className = 'letter-box-vis wrong';
+      box.textContent = correctStr[i] || '';
+      box.toggleAttribute('data-mark', correctStr[i] === '゛' || correctStr[i] === '゜');
+    });
     if (!actionsEl) return;
-    actionsEl.innerHTML = `<div class="answer-reveal answer-reveal-wrong"><div class="revealed-word revealed-word-wrong">${escapeHTML(word.english)}</div><div class="reveal-hint">請重新輸入一次正確日文</div></div>`;
+    actionsEl.innerHTML = `<div class="answer-reveal answer-reveal-wrong"><div class="revealed-word revealed-word-wrong">${escapeHTML(word.spelling.reading)}</div><div class="reveal-hint">請再輸入一次，濁點和半濁點各占一格</div></div>`;
     state.waitingRetype = true;
     // Keep input locked until rebuilding finishes. This removes the old 80 ms
     // window where fast retyping was accepted and then silently erased.
@@ -3860,7 +3838,7 @@ Views.practice = {
       this._enterNextH = null;
     }
     const isLast = this.state.currentIdx + 1 >= this.state.words.length;
-    actionsEl.innerHTML = `<div class="correct-answer-row">${escapeHTML(word.english)}</div><button class="btn-primary" id="next-btn">${isLast ? '查看結果 →' : '下一題 → (Enter)'}</button>`;
+    actionsEl.innerHTML = `<div class="correct-answer-row">${escapeHTML(word.english)}${word.english === word.spelling.reading ? '' : '（' + escapeHTML(word.spelling.reading) + '）'}</div><button class="btn-primary" id="next-btn">${isLast ? '查看結果 →' : '下一題 → (Enter)'}</button>`;
     let advanced = false;
     const doNext = () => {
       if (advanced) return;
@@ -3888,7 +3866,7 @@ Views.practice = {
       return;
     }
     document.getElementById('next-btn')?.addEventListener('click', doNext);
-    this._enterNextH = (e) => { if (e.key==='Enter') { e.preventDefault(); doNext(); } };
+    this._enterNextH = (e) => { if (e.key==='Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); doNext(); } };
     if (this._ghost) {
       this._ghost.addEventListener('keydown', this._enterNextH);
       this._focusGhost();
@@ -3914,8 +3892,8 @@ Views.practice = {
         ${wrongCount === 0 ? `<div style="text-align:center;padding:24px;color:var(--text-muted);font-weight:700">🎉 全部答對！太棒了！</div>`
           : state.wrongWords.map(w=>`
             <div class="wrong-word-card" data-id="${w.id}">
-              <div class="wrong-word-en">${escapeHTML(w.english)}</div>
-              <div class="wrong-word-meta"><span class="wrong-word-pos">${w.partOfSpeech}</span><span class="wrong-word-zh">${w.chinese}</span></div>
+              <div class="wrong-word-en">${escapeHTML(w.english)}${w.english === w.spelling.reading ? '' : '（' + escapeHTML(w.spelling.reading) + '）'}</div>
+              <div class="wrong-word-meta"><span class="wrong-word-pos">${escapeHTML(w.partOfSpeech || '')}</span><span class="wrong-word-zh">${escapeHTML(w.chinese)}</span></div>
               <button class="boost-btn ${DB.isBoosted(w.id)?'boosted':''}" data-boost="${w.id}">${DB.isBoosted(w.id)?'✓ 已加強練習':'⚡ 加入加強練習'}</button>
             </div>`).join('')}
         <div style="height:16px"></div>
@@ -7527,20 +7505,6 @@ Views.settings = {
 
     container.innerHTML = `
       <div class="section-header"><h1 class="section-title">設定</h1></div>
-      <section class="release-panel" aria-label="程式版本與更新">
-          <div class="version-info-grid">
-            <div><span>當前版本</span><strong>${APP_DISPLAY_VERSION}</strong></div>
-            <div><span>最新版本</span><strong id="latest-version-value">${escapeHTML(versionState.latestVersion)}</strong></div>
-            <div><span>資料儲存</span><strong>${storageState.mode === 'indexeddb' ? 'IndexedDB · schema ' + storageState.schemaVersion : '相容模式'}</strong></div>
-          </div>
-          <div id="version-last-check" class="version-last-check">${versionState.lastCheckedAt ? '最後檢查：' + new Date(versionState.lastCheckedAt).toLocaleString('zh-TW') : '尚未檢查更新'}</div>
-          <button class="btn-secondary" id="check-update-btn" style="width:100%;margin-bottom:8px">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;margin-right:6px"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-            檢查更新
-          </button>
-          <div id="update-status" role="status" aria-live="polite" style="font-size:12px;color:var(--text-muted);min-height:16px"></div>
-      </section>
-      ${themePickerMarkup()}
       <div class="settings-wrap">
 
         <!-- ★ 1. Google Drive 同步狀態（最上方） -->
@@ -7550,12 +7514,12 @@ Views.settings = {
         </div>
         <div class="settings-card">
           ${(signedIn || remembered) ? `
-            <div class="fb-status-row">
-              <div id="gd-account-dot" class="fb-status-dot ${signedIn ? 'connected' : 'disconnected'}"></div>
+            <span class="fb-status-row">
+              <span id="gd-account-dot" class="fb-status-dot ${signedIn ? 'connected' : 'disconnected'}"></span>
               <span id="gd-account-status" class="fb-status-text">${signedIn ? '已登入' : '帳號已記住・雲端待授權'}：${escapeHTML(email || 'Google 帳戶')}</span>
-            </div>
-            <div id="gd-last-sync" class="fb-last-sync" style="margin-bottom:10px">${lastSync ? '最近備份或還原：' + escapeHTML(lastSync) : '尚無備份上傳紀錄'}</div>
-            <p class="backup-scope-note">完整備份上傳：${escapeHTML(AppStorage.getItem('gdriveLastBackupAt') || '尚無已核對紀錄')}<br>包含單字、例句及所有練習資料；API Key 請使用頁底加密設定備份。</p>
+            </span>
+            <span id="gd-last-sync" class="fb-last-sync" style="margin-bottom:10px">${lastSync ? '最近備份或還原：' + escapeHTML(lastSync) : '尚無備份上傳紀錄'}</span>
+            <p class="backup-scope-note">完整備份上傳：${escapeHTML(AppStorage.getItem('gdriveLastBackupAt') || '尚無已核對紀錄')}<br>包含單字、例句及所有練習資料；API Key 請使用下方的「加密設定備份」。</p>
             <div class="settings-btn-row" style="margin-bottom:10px">
               <button class="btn-fb-upload" id="gd-upload-btn" style="flex:1">${svgUp} 上傳備份</button>
               <button class="btn-fb-download" id="gd-download-btn" style="flex:1">${svgDn} 還原備份</button>
@@ -7584,10 +7548,10 @@ Views.settings = {
             </button>
             <button type="button" class="settings-revoke-btn" id="gd-revoke-btn">解除 Google 授權</button>
           ` : `
-            <div class="fb-status-row" style="margin-bottom:8px">
-              <div class="fb-status-dot disconnected"></div>
+            <span class="fb-status-row">
+              <span class="fb-status-dot disconnected"></span>
               <span class="fb-status-text">${clientId ? '尚未登入 Google' : '請先在下方填入 OAuth Client ID'}</span>
-            </div>
+            </span>
             ${clientId ? '<button class="btn-fb-signin" id="gd-signin-btn" style="width:100%;padding:9px 12px;font-size:13px">' + svgG + ' 首次連結 Google 帳號</button>' : ''}
             <div class="settings-tip" style="margin-top:8px;margin-bottom:0">首次連結並完成授權後，程式會記住帳號；之後開啟會直接進入主畫面；有效授權仍可使用，授權到期時只在操作雲端功能後重新授權。</div>
           `}
@@ -8059,7 +8023,7 @@ Views.settings = {
           <div class="settings-tip sound-test-tip">可分別試聽上行的答對音與下行的答錯音。聲音會送到裝置目前選用的揚聲器或耳機；請以媒體音量調整。</div>
         </div>
 
-        <!-- 資料保存（設定頁最下方） -->
+        <!-- 資料保存 -->
         <section class="settings-card storage-status-card" aria-label="資料保存狀態" style="margin-top:16px">
           <strong>資料保存</strong>
           <p data-storage-summary role="status" aria-live="polite"></p><p data-storage-health class="settings-tip"></p><button type="button" class="btn-secondary storage-protect-btn" data-storage-action="protect">檢查儲存保護</button>
@@ -8072,9 +8036,22 @@ Views.settings = {
           <p id="storage-operation-message" role="status" aria-live="polite"></p>
         </section>
 
-        <div style="height:12px"></div>
       </div>
 
+      <section class="release-panel" aria-label="程式版本與更新">
+          <div class="version-info-grid">
+            <div><span>當前版本</span><strong>${APP_DISPLAY_VERSION}</strong></div>
+            <div><span>最新版本</span><strong id="latest-version-value">${escapeHTML(versionState.latestVersion)}</strong></div>
+            <div><span>資料儲存</span><strong>${storageState.mode === 'indexeddb' ? 'IndexedDB · schema ' + storageState.schemaVersion : '相容模式'}</strong></div>
+          </div>
+          <div id="version-last-check" class="version-last-check">${versionState.lastCheckedAt ? '最後檢查：' + new Date(versionState.lastCheckedAt).toLocaleString('zh-TW') : '尚未檢查更新'}</div>
+          <button class="btn-secondary" id="check-update-btn" style="width:100%;margin-bottom:8px">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;margin-right:6px"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            檢查更新
+          </button>
+          <div id="update-status" role="status" aria-live="polite" style="font-size:12px;color:var(--text-muted);min-height:16px"></div>
+      </section>
+      ${themePickerMarkup()}
       <input type="file" id="one-click-import-input" accept=".csv,.zip" multiple style="display:none">
     `;
 
@@ -8599,6 +8576,12 @@ Views.settings = {
     container.querySelector('#gd-transfer-cancel')?.addEventListener('click', () => { GDrive.cancelTransfer(); setDriveOperation('正在取消…', 0, 'cancelling'); });
 
     mountSettingsGroups(container, AppStorage);
+    // Keep the live status nodes visible even when Drive controls are collapsed.
+    const cloud = container.querySelector('[data-category="cloud"]');
+    const summary = cloud.querySelector('summary small');
+    const statusRow = cloud.querySelector('.fb-status-row');
+    const syncLine = cloud.querySelector('#gd-last-sync');
+    if (statusRow) summary.replaceChildren(statusRow, ...(syncLine ? [syncLine] : []));
     container.querySelector('.theme-panel').addEventListener('change', event => {
       const input = event.target;
       if (!input.matches('input[name="journal-theme"]:checked')) return;

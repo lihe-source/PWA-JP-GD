@@ -1,4 +1,4 @@
-import { ITEM_STORE, ORDER_PREFIX, writeCollection, readCollections } from './collection-store.js?v=V1_6_7';
+import { ITEM_STORE, ORDER_PREFIX, writeCollection, readCollections } from './collection-store.js?v=V1_7_0';
 const DB_NAME = 'pwa_japanese_v1';
 const DB_VERSION = 3;
 const KV_STORE = 'kv';
@@ -213,6 +213,30 @@ export class StorageBridge {
       const error = new Error(`資料「${key}」格式異常，原始資料已保留，請先匯出救援資料。`);
       error.code = 'STORAGE_DATA_CORRUPT'; error.key = key; throw error;
     }
+  }
+
+  dailyReadingTotals(day) {
+    const keys = ['kanaReadingHistory','wordReadingHistory'];
+    const stamp = day + ':' + keys.map(key => this.getCollectionVersion(key)).join(':');
+    if (!this.atomicStage && this._daySnapshot?.stamp === stamp) return this._daySnapshot;
+    let total = 0, correct = 0;
+    const local = new Date(day+'T00:00:00');
+    const until = new Date(local);
+    until.setDate(local.getDate()+1);
+    const start = +local, end = +until;
+    for (const key of keys) {
+      const entries = !this.atomicStage && !this.readOnly && this._recordStoreAvailable()
+        ? this.recordCache.get(key).values() : this.getRecordCollection(key);
+      for (const row of entries) {
+        if (row.ts ? row.ts >= start && row.ts < end : row.date?.replaceAll('/','-')===day) {
+          total++;
+          if (row.correct === true) correct++;
+        }
+      }
+    }
+    const result = { stamp, correct, total };
+    if (!this.atomicStage) this._daySnapshot = result;
+    return result;
   }
 
   getCollectionVersion(key) { return this.atomicStage ? null : (this.collectionVersions.get(key) || 0); }

@@ -1,7 +1,7 @@
-import { kanaToRomaji, readingMatchesRows, katakanaToHiragana } from './daily-learning.js?v=V1_6_7';
-import { toKatakana, toHiragana, normalizeJapaneseAnswer } from './japanese-learning.js?v=V1_6_7';
-import { normalizeRomajiAnswer } from './kana-reading.js?v=V1_6_7';
-import { KANA_ROWS } from './kana-data.js?v=V1_6_7';
+import { kanaToRomaji, readingMatchesRows, katakanaToHiragana } from './daily-learning.js?v=V1_7_0';
+import { toKatakana, toHiragana, normalizeJapaneseAnswer } from './japanese-learning.js?v=V1_7_0';
+import { normalizeRomajiAnswer } from './kana-reading.js?v=V1_7_0';
+import { KANA_ROWS } from './kana-data.js?v=V1_7_0';
 
 // A box is a kana base, a small kana, a long vowel, or one visible mark.
 // NFKC folds half-width kana. Use spacing marks for an independent glyph in each box.

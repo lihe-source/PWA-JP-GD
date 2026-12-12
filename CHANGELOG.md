@@ -1,3 +1,14 @@
+# V1.7.0 — 2026-12-12
+
+- 首頁增加今日拼寫和讀音成績、單字拼寫與弱項捷徑，快速開始按鈕標明練習模式。
+- 統計可切換假名類別、弱項與未練習，點字查看明細。讀音低於 90% 標示淡紅色，可直接帶入弱項練習。
+- 混合練習可批次選取清音、濁音與半濁音。調整開始按鈕、答題回饋與手寫畫布配置，保留每回一次錯題補練。
+- 單字庫固定搜尋列，收合次要操作。單字拼寫依可練單字數顯示實際題數，修正最新優先排序。
+- 設定頁保留帳戶與雲端置頂，進階設定按需展開，提供版本與配色區的快速跳轉。
+- 利用版本快取、逐筆統計與閒置背景計算減少重複處理。同步前確認本機資料寫入，練習中延後排程同步。
+- 更新離線快取和版本資訊。已使用提醒 Worker V1.4.2 者只需更新前端。
+- 本版異動檔名為 `ARCHITECTURE.md`、`CHANGELOG.md`、`README.md`、`app.js`、`background-jobs.js`、`daily-learning.js`、`data-worker.js`、`gemini-client.js`、`index.html`、`japanese-learning.js`、`kana-data.js`、`kana-reading.js`、`learning-sync.js`、`manifest.json`、`package-lock.json`、`package.json`、`practice-tools.js`、`settings-vault.js`、`similar-kana.js`、`storage-status-ui.js`、`storage.js`、`style.css`、`sw.js`、`test-optimization.mjs`、`test-release-integration.mjs`、`test-settings-preservation.mjs`、`version.json`、`word-reading.js`。
+
 # V1.6.7 — 2026-12-07
 
 - 設定頁的「帳戶與雲端」移到最上方，收合時也顯示帳戶與最近備份或還原狀況。版本資訊、檢查更新及五種介面配色移至頁底。

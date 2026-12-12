@@ -1,4 +1,4 @@
-import { KANA_STROKES } from './kana-strokes.js?v=V1_6_7';
+import { KANA_STROKES } from './kana-strokes.js?v=V1_7_0';
 
 export const KANA_SCRIPTS = Object.freeze({
   HIRAGANA: 'hiragana',

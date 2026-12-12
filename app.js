@@ -1,38 +1,39 @@
-import { SIMILAR_KANA_GROUPS, SMALL_TSU, similarKanaPool, similarKanaQuestions } from './similar-kana.js?v=V1_6_7';
-import { cloudError, driveReadFetch, sessionValue, setSessionValue, verifyDriveReceipt } from './cloud-runtime.js?v=V1_6_7';
-import { ViewWorkManager, preserveSettingsView, readArray, createToastController } from './interaction-runtime.js?v=V1_6_7';
-import { createGeminiClient } from './gemini-client.js?v=V1_6_7';
-import { BackgroundJobs } from './background-jobs.js?v=V1_6_7';
-import { readingProgress, readingFeedback, firstAttemptSummary, setupPracticeViewport, applyColorTheme, themePickerMarkup, createModalFocusManager, mountSettingsGroups, enhanceKeyboardOptions, uiIcon } from './ui-runtime.js?v=V1_6_7';
-import { mountSettingsVault, applySettings } from './settings-vault.js?v=V1_6_7';
+import {sampleWords, toggleRows, modeNames, openWeakReading, mountKanaReport, organizeWordActions, foldDriveConfig} from './practice-tools.js?v=V1_7_0';
+import { SIMILAR_KANA_GROUPS, SMALL_TSU, similarKanaPool, similarKanaQuestions } from './similar-kana.js?v=V1_7_0';
+import { cloudError, driveReadFetch, sessionValue, setSessionValue, verifyDriveReceipt } from './cloud-runtime.js?v=V1_7_0';
+import { ViewWorkManager, preserveSettingsView, readArray, createToastController } from './interaction-runtime.js?v=V1_7_0';
+import { createGeminiClient } from './gemini-client.js?v=V1_7_0';
+import { BackgroundJobs } from './background-jobs.js?v=V1_7_0';
+import { readingProgress, readingFeedback, firstAttemptSummary, setupPracticeViewport, applyColorTheme, themePickerMarkup, createModalFocusManager, mountSettingsGroups, enhanceKeyboardOptions, uiIcon } from './ui-runtime.js?v=V1_7_0';
+import { mountSettingsVault, applySettings } from './settings-vault.js?v=V1_7_0';
 let settingsVaultBusy = false;
-import { syncLearningState, mergeLearningStates, mergeDeletedRecords, escapeDriveQuery } from './learning-sync.js?v=V1_6_7';
-import { canUpdateApp, isPracticeActive } from './practice-lifecycle.js?v=V1_6_7';
-import { mountStorageStatus } from './storage-status-ui.js?v=V1_6_7';
+import { syncLearningState, mergeLearningStates, mergeDeletedRecords, escapeDriveQuery } from './learning-sync.js?v=V1_7_0';
+import { canUpdateApp, isPracticeActive } from './practice-lifecycle.js?v=V1_7_0';
+import { mountStorageStatus } from './storage-status-ui.js?v=V1_7_0';
 let StorageUI = null;
-import { AppStorage } from './storage.js?v=V1_6_7';
-import { BackupSchema, mergePracticeHistory } from './backup-schema.js?v=V1_6_7';
-import { VersionManager } from './version-manager.js?v=V1_6_7';
-import { TrendChart } from './chart-renderer.js?v=V1_6_7';
-import { PUSH_CONFIG } from './push-config.js?v=V1_6_7';
-import { ReminderManager, reminderErrorMessage } from './reminder-manager.js?v=V1_6_7';
-import { StudyStreakManager, STUDY_ACTIVITY_TYPES, STUDY_DAYS_CSV_HEADER, mergeStudyDays, dateKeyFor } from './study-streak.js?v=V1_6_7';
-import { JAPANESE_DEFAULTS, KanaProgressManager, buildKanaProgress, mergeHandwritingHistory, normalizeJapaneseAnswer, normalizeJapaneseWord, resolveWritingLayout } from './japanese-learning.js?v=V1_6_7';
-import { BASIC_KANA, MIXED_KANA_COUNTS, buildMixedKanaPractice, mixedKanaPool, normalizeMixedPractice, KANA_REPEAT_OPTIONS, KANA_ROWS, kanaRowLabel, kanaRowGroupHeading, buildRepeatedKanaPractice, getKanaSet } from './kana-data.js?v=V1_6_7';
-import { HandwritingEngine } from './handwriting-engine.js?v=V1_6_7';
-import { DAILY_LEARNING_SOURCES, LEARNING_KANA_ROWS, dailyLearningSignature, normalizeDailyLearningPreferences, normalizeDailyVocabulary, parseDailyVocabularyResponse, parseGeneratedSentenceResponse, selectedLearningRowLabel, selectedLearningRows, selectedLearningPreferenceLabel, hiraganaToKatakana, splitTargetMatches, validateGeneratedSentence, validateStoredGeneratedSentence } from './daily-learning.js?v=V1_6_7';
-import { KANA_READING_ACCURACY_TARGET, KanaReadingProgressManager, checkKanaReadingAnswer } from './kana-reading.js?v=V1_6_7';
-import { makeSpellingPool, matchesSpelling, spellingCells, WordReadingProgressManager, WORD_READING_COUNTS, normalizeWordReadingPreferences, makeWordReadingPool, buildWordReadingQuestions, checkWordReadingAnswer } from './word-reading.js?v=V1_6_7';
+import { AppStorage } from './storage.js?v=V1_7_0';
+import { BackupSchema, mergePracticeHistory } from './backup-schema.js?v=V1_7_0';
+import { VersionManager } from './version-manager.js?v=V1_7_0';
+import { TrendChart } from './chart-renderer.js?v=V1_7_0';
+import { PUSH_CONFIG } from './push-config.js?v=V1_7_0';
+import { ReminderManager, reminderErrorMessage } from './reminder-manager.js?v=V1_7_0';
+import { StudyStreakManager, STUDY_ACTIVITY_TYPES, STUDY_DAYS_CSV_HEADER, mergeStudyDays, dateKeyFor } from './study-streak.js?v=V1_7_0';
+import { JAPANESE_DEFAULTS, KanaProgressManager, buildKanaProgress, mergeHandwritingHistory, normalizeJapaneseAnswer, normalizeJapaneseWord, resolveWritingLayout } from './japanese-learning.js?v=V1_7_0';
+import { BASIC_KANA, MIXED_KANA_COUNTS, buildMixedKanaPractice, mixedKanaPool, normalizeMixedPractice, KANA_REPEAT_OPTIONS, KANA_ROWS, kanaRowLabel, kanaRowGroupHeading, buildRepeatedKanaPractice, getKanaSet } from './kana-data.js?v=V1_7_0';
+import { HandwritingEngine } from './handwriting-engine.js?v=V1_7_0';
+import { DAILY_LEARNING_SOURCES, LEARNING_KANA_ROWS, dailyLearningSignature, normalizeDailyLearningPreferences, normalizeDailyVocabulary, parseDailyVocabularyResponse, parseGeneratedSentenceResponse, selectedLearningRowLabel, selectedLearningRows, selectedLearningPreferenceLabel, hiraganaToKatakana, splitTargetMatches, validateGeneratedSentence, validateStoredGeneratedSentence } from './daily-learning.js?v=V1_7_0';
+import { KANA_READING_ACCURACY_TARGET, KanaReadingProgressManager, checkKanaReadingAnswer } from './kana-reading.js?v=V1_7_0';
+import { makeSpellingPool, matchesSpelling, spellingCells, WordReadingProgressManager, WORD_READING_COUNTS, normalizeWordReadingPreferences, makeWordReadingPool, buildWordReadingQuestions, checkWordReadingAnswer } from './word-reading.js?v=V1_7_0';
 
 // ===========================
-// 日本語練習 PWA - app.js V1_6_7
-// V1.6.7：單字假名拼寫與設定頁排序
+// 日本語練習 PWA - app.js V1_7_0
+// V1.7.0：練習與統計介面、題庫和歷史紀錄效能
 // ===========================
 
 const ViewWork = new ViewWorkManager();
-const APP_VERSION = 'V1_6_7';
-const APP_DISPLAY_VERSION = 'V1.6.7';
-const APP_CACHE_VERSION = 'Japanese-PWA-V1_6_7';
+const APP_VERSION = 'V1_7_0';
+const APP_DISPLAY_VERSION = 'V1.7.0';
+const APP_CACHE_VERSION = 'Japanese-PWA-V1_7_0';
 const canActivateAppUpdate = () => canUpdateApp({
   document, router: Router, storage: AppStorage,
   cloudBusy: settingsVaultBusy || ViewWork.busy || BackgroundJobs.busy || !!GDrive._streakSyncPromise || !!GDrive._restoreInProgress || !!GDrive._uploadInProgress ||
@@ -43,7 +44,7 @@ const canActivateAppUpdate = () => canUpdateApp({
 const AppUpdater = new VersionManager({
   currentVersion: APP_VERSION,
   displayVersion: APP_DISPLAY_VERSION,
-  currentBuild: 2026120701,
+  currentBuild: 2026121201,
   cachePrefix: 'Japanese-PWA-',
   versionUrl: './version.json',
   storage: AppStorage,
@@ -1470,6 +1471,15 @@ function refreshStudyStreakUI() {
     todayState.textContent = summary.practicedToday ? '今天已完成練習' : '今天尚未完成練習';
     todayState.classList.toggle('is-complete', summary.practicedToday);
   }
+  const daily = document.getElementById('today-score');
+  if (daily) {
+    const day = todayStr();
+    const spell = DB.getHistory().find(row => row.date?.replaceAll('-', '/') === day);
+    const reads = AppStorage.dailyReadingTotals(day.replaceAll('/', '-'));
+    const total = reads.total + Number(spell?.total || 0);
+    const correct = reads.correct + Number(spell?.correct || 0);
+    daily.textContent = total ? `今日拼寫與讀音  ${total} 題 · 答對 ${Math.round(correct*100/total)}%` : '今日拼寫與讀音  0 題';
+  }
   const week = document.getElementById('study-week');
   if (week) {
     const practiced = new Set(StudyStreak.getDayKeys());
@@ -1879,11 +1889,14 @@ const GDrive = {
       const versions = () => JSON.stringify([...AppStorage.collectionVersions || []]);
       const before = versions();
       const collections = {};
-      for (const [key, getter] of Object.entries(getters)) {
-        this._progress(options, '正在整理備份資料…');
+      let step=0, records=0;
+      const stages=Object.entries(getters);
+      for (const [key, getter] of stages) {
+        this._progress(options, `整理備份 ${++step}/${stages.length} · 已讀取 ${records} 筆`, 30+Math.floor(step*20/stages.length));
         await new Promise(resolve => setTimeout(resolve, 0));
         if (options.signal?.aborted) throw new Error('OPERATION_CANCELLED');
         collections[key] = getter();
+        records += collections[key]?.length || 0;
       }
       if (before !== versions() || AppStorage.atomicLock) continue;
       return BackgroundJobs.run('prepare-backup', { collections,
@@ -2071,9 +2084,20 @@ const GDrive = {
           throw new Error('帳戶或資料夾已變更，已停止本次同步。');
         }
       };
+      await AppStorage.flush();
+      const snapshots = new Map();
+      const historyFor = manager => {
+        const key = manager.historyKey;
+        const revision = AppStorage.getCollectionVersion(key);
+        if (revision == null) return manager.getHistory();
+        if (snapshots.get(key)?.revision !== revision) {
+          snapshots.set(key,{revision, rows:manager.getHistory()});
+        }
+        return snapshots.get(key).rows;
+      };
       const result = await syncLearningState({
         ready,
-        readLocal: () => ({ deletedRecords: this.getDeletedRecords(), studyDays: StudyStreak.getDays(), handwritingHistory: KanaProgress.getHistory(), kanaReadingHistory: KanaReadingProgress.getHistory(), wordReadingHistory: WordReadingProgress.getHistory() }),
+        readLocal: () => ({ deletedRecords: this.getDeletedRecords(), studyDays: StudyStreak.getDays(), handwritingHistory: historyFor(KanaProgress), kanaReadingHistory: historyFor(KanaReadingProgress), wordReadingHistory: historyFor(WordReadingProgress) }),
         writeLocal: (state, changed) => {
           if (changed.includes('studyDays')) StudyStreak.replace(state.studyDays, { markPending: true });
           if (changed.includes('deletedRecords')) AppStorage.setItem('syncDeletedRecords', JSON.stringify(state.deletedRecords || []));
@@ -2122,7 +2146,7 @@ const GDrive = {
       // iPhone/iPad this can briefly occupy the main thread just as the user
       // starts the next character. Keep the local save immediate, but defer the
       // cloud work until the handwriting/reading input surface is gone.
-      if (document.querySelector('.kana-writing-canvas, #kana-reading-answer, #word-reading-answer')) {
+      if (isPracticeActive(document, Router) || this._restoreInProgress || this._uploadInProgress || AppStorage.atomicLock) {
         this._streakSyncTimer = setTimeout(runWhenPracticeIsIdle, 2500);
         return;
       }
@@ -2175,7 +2199,7 @@ const GDrive = {
       + JSON.stringify(metadata) + '\r\n--' + boundary + '\r\nContent-Type: application/json\r\n\r\n'
       + prepared.serialized + '\r\n--' + boundary + '--';
     if (authEpoch !== this._authEpoch || folderId !== DB.getGDriveFolderId()) throw new Error('AUTH_CONTEXT_CHANGED');
-    this._progress(options, '上傳至 Google Drive…', 55);
+    this._progress(options, `上傳 ${dataCounts.total} 筆至 Google Drive…`, 55);
     const r = await this._fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,size,createdTime', {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + this._token, 'Content-Type': 'multipart/related; boundary=' + boundary },
@@ -2492,13 +2516,7 @@ function todayStr() {
   return `${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}`;
 }
 function selectWords(count, mode, boostedIds, all = DB.getWords()) {
-  if (!all.length) return [];
-  let pool = mode === 'newest' ? [...all].sort((a,b)=>b.id-a.id).slice(0,Math.max(count*2,30)) : [...all];
-  const weighted = [];
-  pool.forEach(w => { const wt = boostedIds.includes(w.id)?(w.frequencyWeight||1)*3:(w.frequencyWeight||1); for(let i=0;i<wt;i++) weighted.push(w); });
-  const selected=[], usedIds=new Set(), shuffled=[...weighted].sort(()=>Math.random()-0.5);
-  for(const w of shuffled) { if(!usedIds.has(w.id)){ usedIds.add(w.id); selected.push(w); if(selected.length>=count)break;} }
-  return selected;
+  return sampleWords(all,count,mode,boostedIds);
 }
 function escapeRegex(value) { return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 function highlightEn(text, word) {
@@ -2709,25 +2727,31 @@ Views.home = {
 
   render(container) {
     const streak = StudyStreak.getSummary();
+    const lastMode = DB.getLastPracticeMode();
+    const fallbackReading = lastMode === 'quiz' && !DB.getWords().length;
+    const modeLabel = fallbackReading || lastMode === 'kanaReading'
+      ? ({weak:'五十音弱項',mixed:'五十音混合讀音'}[DB.getKanaReadingPreferences().questionMode] || modeNames.kanaReading)
+      : modeNames[lastMode];
     const dailyPreferences = DB.getDailyLearningPreferences();
     const levelLearning = dailyPreferences.source === DAILY_LEARNING_SOURCES.LEVEL;
     container.innerHTML = `
       <div class="home-dashboard">
         <header class="home-brand">
-          <div class="home-brand-name"><img src="icon-192.png?v=V1_6_7" width="40" height="40" alt=""><h1>日文練習</h1></div>
+          <div class="home-brand-name"><img src="icon-192.png?v=V1_7_0" width="40" height="40" alt=""><h1>日文練習</h1></div>
           <button type="button" class="home-account" data-nav="settings" aria-label="開啟帳號與設定">${uiIcon('settings')}<small>${APP_DISPLAY_VERSION}</small></button>
         </header>
         <section class="study-streak-card" aria-labelledby="study-streak-title">
           <div class="week-dateline">${new Intl.DateTimeFormat('zh-TW', {month:'long',day:'numeric',weekday:'long'}).format(new Date())}</div>
-          <h2 id="study-streak-title">本週學習手帳</h2>
+          <h2 id="study-streak-title">本週學習</h2>
           <div class="study-streak-today ${streak.practicedToday ? 'is-complete' : ''}" id="streak-today-state">${streak.practicedToday ? '今天已完成練習' : '今天尚未完成練習'}</div>
+          <div class="today-score" id="today-score"></div>
           <div class="journal-metrics">
             <div><span>連續練習</span><strong id="streak-current-days">${streak.current}</strong><small>天</small></div>
             <div><span>歷史最長</span><strong id="streak-longest-days">${streak.longest}</strong><small>天</small></div>
             <div><span>累積練習</span><strong id="streak-total-days">${streak.totalDays}</strong><small>天</small></div>
           </div>
           <div class="study-week" id="study-week" role="group" aria-label="本週練習紀錄"></div>
-          <button type="button" class="journal-start" data-nav="${DB.getLastPracticeMode() === 'quiz' && !DB.getWords().length ? 'kanaReadingPractice' : 'practice'}">開始今日練習 <span aria-hidden="true">→</span></button>
+          <button type="button" class="journal-start" data-nav="${fallbackReading ? 'kanaReadingPractice' : 'practice'}">開始練習 · ${modeLabel} <span aria-hidden="true">→</span></button>
         </section>
         <section class="home-practice-links" aria-labelledby="quick-title">
           <h2 id="quick-title">練習捷徑</h2>
@@ -2736,6 +2760,8 @@ Views.home = {
             <button type="button" class="menu-card" data-nav="kanaReadingPractice"><span class="menu-glyph" lang="ja" aria-hidden="true">カ</span><span><strong>五十音讀音</strong><small>看假名，輸入拼音</small></span></button>
             <button type="button" class="menu-card" data-nav="similarKanaPractice"><span class="menu-glyph" lang="ja" aria-hidden="true">ツ</span><span><strong>相似字形</strong><small>辨認易混淆的假名</small></span></button>
             <button type="button" class="menu-card" data-nav="wordReadingPractice"><span class="menu-glyph" lang="ja" aria-hidden="true">語</span><span><strong>單詞讀音</strong><small>看單詞，輸入拼音</small></span></button>
+            <button type="button" class="menu-card" data-nav="spell"><span class="menu-glyph" lang="ja" aria-hidden="true">字</span><span><strong>單字拼寫</strong><small>看中文，填假名</small></span></button>
+            <button type="button" class="menu-card" data-nav="weak"><span class="menu-glyph" lang="ja" aria-hidden="true">復</span><span><strong>弱項練習</strong><small>讀音低於 90%</small></span></button>
           </div>
         </section>
         <div class="home-hero" id="hero-card">
@@ -2764,6 +2790,8 @@ Views.home = {
     container.querySelectorAll('[data-nav]').forEach(el => {
       const navigate = () => {
         const target = el.dataset.nav;
+        if (target === 'weak') return openWeakReading(DB, Router, 'both');
+        if (target === 'spell') return Router.navigate('practice', {restoreLast:false});
         Router.navigate(target, target === 'practice' ? { restoreLast: true } : {});
       };
       el.addEventListener('click', navigate);
@@ -3143,6 +3171,9 @@ function mixedKanaSetupMarkup({ allowWeak = false } = {}) {
       <summary><span>${label}</span><span class="kana-row-summary" data-mixed-summary></span></summary>
       <div class="kana-row-grid" role="group" aria-label="${label}練習範圍">
         <button class="kana-row-chip" type="button" data-mixed-row="all">全選</button>
+        <button class="kana-row-chip" type="button" data-mixed-group="basic">清音</button>
+        <button class="kana-row-chip" type="button" data-mixed-group="voiced">濁音</button>
+        <button class="kana-row-chip" type="button" data-mixed-group="semiVoiced">半濁音</button>
         ${KANA_ROWS.map(row => `${kanaRowGroupHeading(row.id)}<button class="kana-row-chip" type="button" data-mixed-row="${row.id}">${kanaRowLabel(row.id, script)}</button>`).join('')}
       </div>
     </details>`;
@@ -3183,6 +3214,10 @@ function bindMixedKanaSetup(container, state, persist, update) {
       const rows = state.mixedRows[script];
       const all = rows.length === KANA_ROWS.length;
       group.querySelector('[data-mixed-summary]').textContent = rows.length ? practiceRowSelection(all ? ['all'] : rows, script) : '未選取';
+      group.querySelectorAll('[data-mixed-group]').forEach(btn => {
+        const ids = KANA_ROWS.filter(r=>r.group===btn.dataset.mixedGroup);
+        mark(btn, ids.every(r=>rows.includes(r.id)));
+      });
       group.querySelectorAll('[data-mixed-row]').forEach(button => {
         const row = button.dataset.mixedRow;
         if (row === 'all') button.textContent = all ? '取消全選' : '全選';
@@ -3196,15 +3231,16 @@ function bindMixedKanaSetup(container, state, persist, update) {
   root.addEventListener('click', event => {
     const button = event.target.closest('button');
     if (!button) return;
-    const { questionMode, mixedCount, mixedRow } = button.dataset;
+    const { questionMode, mixedCount, mixedRow, mixedGroup } = button.dataset;
     let patch;
     if (questionMode) patch = { questionMode };
     else if (mixedCount) patch = { mixedCount: Number(mixedCount) };
-    else if (mixedRow) {
+    else if (mixedRow || mixedGroup) {
       const script = button.closest('[data-mixed-script]').dataset.mixedScript;
       const rows = state.mixedRows[script];
       let selected;
-      if (mixedRow === 'all') selected = rows.length === KANA_ROWS.length ? [] : KANA_ROWS.map(row => row.id);
+      if (mixedGroup) selected=toggleRows(rows,KANA_ROWS.filter(row=>row.group===mixedGroup).map(row=>row.id));
+      else if (mixedRow === 'all') selected = rows.length === KANA_ROWS.length ? [] : KANA_ROWS.map(row => row.id);
       else selected = rows.includes(mixedRow) ? rows.filter(row => row !== mixedRow) : [...rows, mixedRow];
       patch = { mixedRows: { ...state.mixedRows, [script]: selected } };
     } else return;
@@ -3387,10 +3423,14 @@ Views.practice = {
     const savedPreferences = DB.getWordPracticePreferences();
     this.state.selectedCount = savedPreferences.count;
     this.state.selectedMode = savedPreferences.order;
-    const words = DB.getWords();
-    const spellingPool = makeSpellingPool(words);
+    const version = AppStorage.getCollectionVersion('vocabWords');
+    if (!this._spellCache || version == null || this._spellCache.version !== version) {
+      const words=DB.getWords();
+      this._spellCache = {version, count:words.length, pool: makeSpellingPool(words)};
+    }
+    const spellingPool = this._spellCache.pool;
     const totalWords = spellingPool.length;
-    const skipped = words.length - totalWords;
+    const skipped = this._spellCache.count - totalWords;
     const savedDelay = DB.getTtsDelay();
     const orderLabel = this.state.selectedMode === 'newest' ? '最新' : '隨機';
     const delayLabel = savedDelay === 0 ? '立即' : savedDelay < 1000 ? `${savedDelay}ms` : `${savedDelay / 1000}s`;
@@ -3405,12 +3445,12 @@ Views.practice = {
         </div>
         <div class="practice-summary-strip" aria-label="單字拼寫設定摘要">
           <div><strong>${totalWords}</strong><span>題庫</span></div>
-          <div><strong id="word-summary-count">${this.state.selectedCount}</strong><span>題數</span></div>
+          <div><strong id="word-summary-count">${Math.min(totalWords,this.state.selectedCount)}</strong><span>實際題數</span></div>
           <div><strong id="word-summary-order">${orderLabel}</strong><span>順序</span></div>
           <div><strong id="word-summary-delay">${delayLabel}</strong><span>延遲</span></div>
         </div>
         ${skipped ? `<div class="no-api-warning">已略過 ${skipped} 個單字，請在單字庫確認中文、假名讀音與羅馬拼音。</div>` : ''}
-        ${!words.length ? `<div class="no-api-warning"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>資料庫尚無單字，請先新增單字</div>` : ''}
+        ${!this._spellCache.count ? `<div class="no-api-warning"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>資料庫尚無單字，請先新增單字</div>` : ''}
         <div class="option-group practice-compact-group">
           <div class="option-label">練習題數</div>
           <div class="option-chips practice-six-grid">${[5,10,15,20,25,30].map(n=>`<button class="chip ${n===this.state.selectedCount?'selected':''}" data-count="${n}">${n}</button>`).join('')}</div>
@@ -3418,8 +3458,8 @@ Views.practice = {
         <div class="option-group practice-compact-group">
           <div class="option-label">出題順序</div>
           <div class="option-radio-group practice-two-grid">
-            <div class="radio-option ${this.state.selectedMode==='newest'?'selected':''}" data-mode="newest"><div class="radio-circle"></div><div><div class="radio-text">從最新加入開始</div><div class="radio-sub">依最近加入的單字優先出題</div></div></div>
-            <div class="radio-option ${this.state.selectedMode==='all'?'selected':''}" data-mode="all"><div class="radio-circle"></div><div><div class="radio-text">全部隨機</div><div class="radio-sub">從題庫所有單字中隨機出題</div></div></div>
+            <div class="radio-option ${this.state.selectedMode==='newest'?'selected':''}" data-mode="newest"><div class="radio-circle"></div><div><div class="radio-text">從最新加入開始</div><div class="radio-sub">依加入日期由新到舊，不重複</div></div></div>
+            <div class="radio-option ${this.state.selectedMode==='all'?'selected':''}" data-mode="all"><div class="radio-circle"></div><div><div class="radio-text">全部隨機</div><div class="radio-sub">依練習權重隨機選字</div></div></div>
           </div>
         </div>
         <div class="option-group practice-compact-group">
@@ -3431,7 +3471,7 @@ Views.practice = {
             }).join('')}
           </div>
         </div>
-        <button class="btn-primary" id="start-btn" ${totalWords===0?'disabled':''}>開始練習</button>
+        <button class="btn-primary" id="start-btn" ${totalWords===0?'disabled':''}>開始 ${Math.min(totalWords,this.state.selectedCount)} 題練習</button>
       </section>
       </div>
     `;
@@ -3440,7 +3480,9 @@ Views.practice = {
       container.querySelectorAll('[data-count]').forEach(b=>b.classList.remove('selected')); btn.classList.add('selected'); state.selectedCount = parseInt(btn.dataset.count);
       DB.saveWordPracticePreferences({ count: state.selectedCount });
       const summaryCount = document.getElementById('word-summary-count');
-      if (summaryCount) summaryCount.textContent = String(state.selectedCount);
+      const actual = Math.min(totalWords,state.selectedCount);
+      if (summaryCount) summaryCount.textContent = String(actual);
+      container.querySelector('#start-btn').textContent = `開始 ${actual} 題練習`;
     }));
     container.querySelectorAll('[data-mode]').forEach(opt => opt.addEventListener('click', () => {
       container.querySelectorAll('[data-mode]').forEach(o=>o.classList.remove('selected')); opt.classList.add('selected'); state.selectedMode = opt.dataset.mode;
@@ -4542,7 +4584,7 @@ Views.kanaReadingPractice = {
               </div>
             </details>
             <div class="option-group kana-compact-group kana-repeat-group" data-repeat-only>
-              <div class="option-label">每個假名練習次數</div>
+              <div class="option-label">每字練習次數</div>
               <div class="kana-repeat-grid" role="group" aria-label="選擇每個假名的練習次數">
                 ${KANA_REPEAT_OPTIONS.map(value => `<button type="button" class="kana-repeat-chip ${value===this.state.repeat?'selected':''}" data-reading-repeat="${value}" aria-pressed="${value===this.state.repeat}">${value} 次</button>`).join('')}
               </div>
@@ -4590,7 +4632,7 @@ Views.kanaReadingPractice = {
       const rowSummary = document.getElementById('kana-reading-row-summary');
       if (rowSummary) rowSummary.textContent = `${rowLabel}・${pool.length} 個${weak ? '弱項' : '假名'}`;
       const repeatSummary = document.getElementById('kana-reading-repeat-summary');
-      if (repeatSummary) repeatSummary.textContent = `${pool.length} 個假名 × ${this.state.repeat} 次 ＝ ${total} 題・不連續隨機`;
+      if (repeatSummary) repeatSummary.textContent = `${pool.length} 個假名 × ${this.state.repeat} 次 ＝ ${total} 題${pool.length>1?'・不連續隨機':''}`;
       document.getElementById('repeat-reading-note').hidden = this.state.questionMode !== 'repeat';
       document.getElementById('mixed-reading-note').hidden = this.state.questionMode !== 'mixed';
       const weakNote = document.getElementById('weak-reading-note');
@@ -4918,7 +4960,13 @@ Views.wordReadingPractice = {
   render(container) { this.cleanup(); this.renderSetup(container); },
   _pool() {
     const saved = DB.getTodayDailyVocabulary()?.words || [];
-    return makeWordReadingPool([...DB.getWords(), ...saved], this.state.rows);
+    const version = AppStorage.getCollectionVersion('vocabWords');
+    const key = JSON.stringify([version,saved,this.state.rows]);
+    if (version == null || this._poolKey !== key) {
+      this._poolWords = makeWordReadingPool([...DB.getWords(), ...saved], this.state.rows);
+      this._poolKey = key;
+    }
+    return this._poolWords;
   },
   renderSetup(container) {
     Object.assign(this.state, DB.getWordReadingPreferences(), { items: [], initialTotal: 0, index: 0, results: [], lastFeedback: '', transitioning: false });
@@ -5532,7 +5580,7 @@ Views.database = {
         const button = event.target.closest('[data-page]'); if (!button || button.disabled) return;
         this._page += button.dataset.page === 'next' ? 1 : -1;
         this._refreshWordList(container);
-        listEl.scrollIntoView({ block: 'start', behavior: 'auto' });
+        listEl.scrollIntoView({ block: 'start', behavior: 'instant' });
       };
     }
     listEl.onclick = event => {
@@ -5591,7 +5639,7 @@ Views.database = {
         </button>
       </div>
       ${dm ? `<button id="db-back-to-top" class="db-back-to-top" title="回到頂部"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg></button>` : ''}
-      <label class="db-local-search">搜尋本機單字<input id="db-local-search" type="search" autocomplete="off" aria-label="搜尋本機單字" placeholder="日文、中文或拼音" value="${escapeHTML(this._search)}"></label>
+      <label class="db-local-search"><input id="db-local-search" type="search" autocomplete="off" aria-label="搜尋本機單字" placeholder="搜尋日文、中文或拼音" value="${escapeHTML(this._search)}"></label>
       <details class="lookup-card">
         <!-- Card header -->
         <summary class="lookup-card-header">
@@ -5655,10 +5703,13 @@ Views.database = {
       <div class="db-list-scroll"><div class="db-list" id="db-list"></div></div>
       <nav id="db-pagination" class="list-pagination" aria-label="單字庫分頁"></nav>
     `;
+    organizeWordActions(container, dm || acm);
     this._refreshWordList(container);
     let filterTimer;
     container.querySelector('#db-local-search')?.addEventListener('input', event => {
       this._search = event.target.value; this._page = 0;
+      const scroller = document.getElementById('view-container');
+      if (scroller.scrollTop > 0) scroller.scrollTop = 0;
       clearTimeout(filterTimer); filterTimer = setTimeout(() => { if (container.isConnected) this._refreshWordList(container); }, 120);
     });
     // ── Tab switching ──
@@ -6705,7 +6756,27 @@ function statsResultClass(score, maximum = 100) {
 
 Views.stats = {
   period: 7, chartInstance: null, mode: 'quiz',
-  render(container) { this.period = 7; this.mode = 'quiz'; this.renderStats(container); },
+  reports: {kana:{script:'hiragana',filter:'all'},kanaReading:{script:'hiragana',filter:'all'}},
+  render(container) {
+    const method = {essay:'renderEssayStats',reading:'renderReadingStats',aiask:'renderAiAskStats',kana:'renderKanaStats',kanaReading:'renderKanaReadingStats',wordReading:'renderWordReadingStats'}[this.mode] || 'renderStats';
+    this[method](container);
+  },
+  showKanaReport(container, progress, writing) {
+    mountKanaReport(container, {
+      items:writing ? BASIC_KANA : [...BASIC_KANA, SMALL_TSU],
+      progress, writing, state:this.reports[writing ? 'kana' : 'kanaReading'],
+      startWeak: script => openWeakReading(DB,Router,script),
+      detail: (kana, item) => {
+        const attempts = item?.attempts || 0;
+        const details = !attempts ? '尚未練習' : writing
+          ? `共 ${attempts} 次 · 最高 ${item.bestScore} 分 · 平均 ${item.averageScore} 分`
+          : `共 ${attempts} 題 · 答對 ${item.correct} 題 · 答錯 ${attempts-item.correct} 題`;
+        const metric = item ? (writing ? '最近一次 '+item.lastScore+' 分' : '正確率 '+item.accuracy+'%') : '';
+        Modal.show(`<div class="modal-handle"></div><h2 class="modal-title">${kana.character} · ${kana.romaji}</h2><p class="report-detail">${details}</p><p class="report-detail">${metric}</p><button type="button" class="btn-primary" id="close-kana-detail">關閉</button>`);
+        document.getElementById('close-kana-detail').onclick = () => Modal.hide();
+      }
+    });
+  },
   renderStats(container) {
     const allHistory = DB.getHistory();
     const totalSessions = allHistory.reduce((sum, day) => sum + (Array.isArray(day.sessions) ? day.sessions.length : 0), 0);
@@ -6750,15 +6821,10 @@ Views.stats = {
 
       <div style="height:20px"></div>
     `;
-    document.getElementById('stats-mode-select')?.addEventListener('change', (e) => {
-      this.mode = e.target.value;
-      if (this.mode === 'essay') this.renderEssayStats(container);
-      else if (this.mode === 'reading') this.renderReadingStats(container);
-      else if (this.mode === 'kana') this.renderKanaStats(container);
-      else if (this.mode === 'kanaReading') this.renderKanaReadingStats(container);
-      else if (this.mode === 'wordReading') this.renderWordReadingStats(container);
-      else if (this.mode === 'aiask') this.renderAiAskStats(container);
-      else this.renderStats(container);
+    document.getElementById('stats-mode-select')?.addEventListener('change', event => {
+      this.mode = event.target.value;
+      document.getElementById('view-container').scrollTop = 0;
+      this.render(container);
     });
     // Hide period chips and chart when in essay mode (they'll be shown only for quiz)
     container.querySelectorAll('[data-period]').forEach(btn => btn.addEventListener('click', () => {
@@ -6879,14 +6945,10 @@ Views.stats = {
       <div style="height:20px"></div>
     `;
 
-    document.getElementById('stats-mode-select')?.addEventListener('change', (e) => {
-      this.mode = e.target.value;
-      if (this.mode === 'quiz') this.renderStats(container);
-      else if (this.mode === 'reading') this.renderReadingStats(container);
-      else if (this.mode === 'kana') this.renderKanaStats(container);
-      else if (this.mode === 'kanaReading') this.renderKanaReadingStats(container);
-      else if (this.mode === 'wordReading') this.renderWordReadingStats(container);
-      else if (this.mode === 'aiask') this.renderAiAskStats(container);
+    document.getElementById('stats-mode-select')?.addEventListener('change', event => {
+      this.mode = event.target.value;
+      document.getElementById('view-container').scrollTop = 0;
+      this.render(container);
     });
 
     container.querySelectorAll('.rec-row').forEach(row => {
@@ -7033,14 +7095,10 @@ Views.stats = {
       <div class="rec-list-scroll"><div id="aiask-list" class="rec-list"></div></div>
       <div style="height:20px"></div>`;
 
-    document.getElementById('stats-mode-select')?.addEventListener('change', (e) => {
-      this.mode = e.target.value;
-      if (this.mode === 'quiz') this.renderStats(container);
-      else if (this.mode === 'essay') this.renderEssayStats(container);
-      else if (this.mode === 'reading') this.renderReadingStats(container);
-      else if (this.mode === 'kana') this.renderKanaStats(container);
-      else if (this.mode === 'kanaReading') this.renderKanaReadingStats(container);
-      else if (this.mode === 'wordReading') this.renderWordReadingStats(container);
+    document.getElementById('stats-mode-select')?.addEventListener('change', event => {
+      this.mode = event.target.value;
+      document.getElementById('view-container').scrollTop = 0;
+      this.render(container);
     });
 
     let sortOrder = 'new';
@@ -7163,15 +7221,10 @@ Views.stats = {
       <div style="height:20px"></div>
     `;
 
-    document.getElementById('stats-mode-select')?.addEventListener('change', (e) => {
-      this.mode = e.target.value;
-      if (this.mode === 'quiz') this.renderStats(container);
-      else if (this.mode === 'essay') this.renderEssayStats(container);
-      else if (this.mode === 'kana') this.renderKanaStats(container);
-      else if (this.mode === 'kanaReading') this.renderKanaReadingStats(container);
-      else if (this.mode === 'wordReading') this.renderWordReadingStats(container);
-      else if (this.mode === 'aiask') this.renderAiAskStats(container);
-      else this.renderReadingStats(container);
+    document.getElementById('stats-mode-select')?.addEventListener('change', event => {
+      this.mode = event.target.value;
+      document.getElementById('view-container').scrollTop = 0;
+      this.render(container);
     });
     container.querySelectorAll('.reading-stat-row').forEach(row => {
       row.addEventListener('click', () => {
@@ -7313,13 +7366,6 @@ Views.stats = {
   renderKanaStats(container) {
     const summary = KanaProgress.getSummary();
     const progressMap = new Map(KanaProgress.getProgress().map(item => [item.key, item]));
-    const renderGrid = script => BASIC_KANA.filter(item => item.script === script).map(kana => {
-      const item = progressMap.get(kana.id);
-      const best = item?.bestScore || 0;
-      return `<div class="kana-stat-item ${best >= 80 ? 'is-mastered' : item ? 'is-practiced' : ''}${statsResultClass(item?.bestScore)}" title="${kana.romaji}・${item?.attempts || 0} 次">
-        <b>${kana.character}</b><span>${escapeHTML(kana.romaji)}</span><strong>${item ? best : '—'}</strong>
-      </div>`;
-    }).join('');
     container.innerHTML = `
       <div class="section-header"><h1 class="section-title">練習統計</h1></div>
       <div class="stats-mode-bar"><select class="stats-mode-select" id="stats-mode-select" aria-label="統計項目">
@@ -7337,17 +7383,13 @@ Views.stats = {
         <div class="stats-score-summary${statsResultClass(summary.attempts > 0 ? summary.averageScore : null)}"><strong>${summary.averageScore}</strong><span>平均分數</span></div>
         <div><strong>${summary.attempts}</strong><span>總練習次數</span></div>
       </div>
-      <section class="kana-stat-card"><header><h2>平假名</h2><span>熟練 ${summary.hiraganaMastered} / ${BASIC_KANA.filter(item => item.script === 'hiragana').length}</span></header><div class="kana-stat-grid">${renderGrid('hiragana')}</div></section>
-      <section class="kana-stat-card"><header><h2>片假名</h2><span>熟練 ${summary.katakanaMastered} / ${BASIC_KANA.filter(item => item.script === 'katakana').length}</span></header><div class="kana-stat-grid">${renderGrid('katakana')}</div></section>
+      <section class="report-kana" aria-label="假名成績"></section>
       <button class="btn-primary" id="kana-stats-practice-btn">開始五十音手寫</button><div style="height:20px"></div>`;
+    this.showKanaReport(container,progressMap,true);
     document.getElementById('stats-mode-select')?.addEventListener('change', event => {
       this.mode = event.target.value;
-      if (this.mode === 'quiz') this.renderStats(container);
-      else if (this.mode === 'essay') this.renderEssayStats(container);
-      else if (this.mode === 'reading') this.renderReadingStats(container);
-      else if (this.mode === 'kanaReading') this.renderKanaReadingStats(container);
-      else if (this.mode === 'wordReading') this.renderWordReadingStats(container);
-      else if (this.mode === 'aiask') this.renderAiAskStats(container);
+      document.getElementById('view-container').scrollTop = 0;
+      this.render(container);
     });
     document.getElementById('kana-stats-practice-btn')?.addEventListener('click', () => Router.navigate('kanaPractice'));
   },
@@ -7355,13 +7397,6 @@ Views.stats = {
   renderKanaReadingStats(container) {
     const summary = KanaReadingProgress.getSummary();
     const progressMap = new Map(KanaReadingProgress.getProgress().map(item => [item.key, item]));
-    const renderGrid = script => [...BASIC_KANA, SMALL_TSU].filter(item => item.script === script).map(kana => {
-      const item = progressMap.get(kana.id);
-      const accuracy = item?.accuracy || 0;
-      return `<div class="kana-stat-item ${accuracy >= 80 ? 'is-mastered' : item ? 'is-practiced' : ''}${statsResultClass(item?.accuracy)}" title="${escapeAttr(kana.romaji)}・${item?.correct || 0}/${item?.attempts || 0}">
-        <b>${kana.character}</b><span>${escapeHTML(kana.romaji)}</span><strong>${item ? accuracy + '%' : '—'}</strong>
-      </div>`;
-    }).join('');
     container.innerHTML = `
       <div class="section-header"><h1 class="section-title">練習統計</h1></div>
       <div class="stats-mode-bar"><select class="stats-mode-select" id="stats-mode-select" aria-label="統計項目">
@@ -7379,18 +7414,13 @@ Views.stats = {
         <div class="stats-score-summary${statsResultClass(summary.attempts > 0 ? summary.accuracy : null)}"><strong>${summary.accuracy}%</strong><span>整體正確率</span></div>
         <div><strong>${summary.attempts}</strong><span>總答題數</span></div>
       </div>
-      <div class="kana-reading-stat-note">每格顯示該假名的累積正確率，低於 90% 以淡紅底標示。</div>
-      <section class="kana-stat-card"><header><h2>平假名</h2><span>已練 ${summary.hiraganaPracticed} / ${[...BASIC_KANA, SMALL_TSU].filter(item => item.script === 'hiragana').length}</span></header><div class="kana-stat-grid">${renderGrid('hiragana')}</div></section>
-      <section class="kana-stat-card"><header><h2>片假名</h2><span>已練 ${summary.katakanaPracticed} / ${[...BASIC_KANA, SMALL_TSU].filter(item => item.script === 'katakana').length}</span></header><div class="kana-stat-grid">${renderGrid('katakana')}</div></section>
+      <section class="report-kana" aria-label="假名成績"></section>
       <button class="btn-primary" id="kana-reading-stats-practice-btn">開始五十音讀音練習</button><div style="height:20px"></div>`;
+    this.showKanaReport(container,progressMap,false);
     document.getElementById('stats-mode-select')?.addEventListener('change', event => {
       this.mode = event.target.value;
-      if (this.mode === 'quiz') this.renderStats(container);
-      else if (this.mode === 'essay') this.renderEssayStats(container);
-      else if (this.mode === 'reading') this.renderReadingStats(container);
-      else if (this.mode === 'kana') this.renderKanaStats(container);
-      else if (this.mode === 'wordReading') this.renderWordReadingStats(container);
-      else if (this.mode === 'aiask') this.renderAiAskStats(container);
+      document.getElementById('view-container').scrollTop = 0;
+      this.render(container);
     });
     document.getElementById('kana-reading-stats-practice-btn')?.addEventListener('click', () => {
       DB.saveLastPracticeMode('kanaReading');
@@ -7421,12 +7451,8 @@ Views.stats = {
       <button class="btn-primary" id="word-reading-stats-practice-btn">開始單詞讀音練習</button><div style="height:20px"></div>`;
     document.getElementById('stats-mode-select')?.addEventListener('change', event => {
       this.mode = event.target.value;
-      if (this.mode === 'quiz') this.renderStats(container);
-      else if (this.mode === 'essay') this.renderEssayStats(container);
-      else if (this.mode === 'reading') this.renderReadingStats(container);
-      else if (this.mode === 'kana') this.renderKanaStats(container);
-      else if (this.mode === 'kanaReading') this.renderKanaReadingStats(container);
-      else if (this.mode === 'aiask') this.renderAiAskStats(container);
+      document.getElementById('view-container').scrollTop = 0;
+      this.render(container);
     });
     document.getElementById('word-reading-stats-practice-btn')?.addEventListener('click', () => Router.navigate('wordReadingPractice'));
   },
@@ -7489,12 +7515,9 @@ Views.settings = {
     const essayHistoryAll   = DB.getEssayHistory();
     const totalEssay        = essayHistoryAll.reduce((s,h) => s + (h.sessions||[]).length, 0);
     const totalAiAsk        = DB.getAiAskHistory().length;
-    const handwritingHistory = KanaProgress.getHistory();
-    const kanaSummary       = KanaProgress.getSummary();
-    const kanaReadingHistory = KanaReadingProgress.getHistory();
-    const kanaReadingSummary = KanaReadingProgress.getSummary();
-    const wordReadingHistory = WordReadingProgress.getHistory();
-    const wordReadingSummary = WordReadingProgress.getSummary();
+    const kanaSummary = {attempts: storageState.mode==='indexeddb' && !AppStorage.readOnly ? storageState.recordCounts?.handwritingHistory ?? KanaProgress.getSummary().attempts : KanaProgress.getSummary().attempts};
+    const kanaReadingSummary = {attempts: storageState.mode==='indexeddb' && !AppStorage.readOnly ? storageState.recordCounts?.kanaReadingHistory ?? KanaReadingProgress.getSummary().attempts : KanaReadingProgress.getSummary().attempts};
+    const wordReadingSummary = {attempts: storageState.mode==='indexeddb' && !AppStorage.readOnly ? storageState.recordCounts?.wordReadingHistory ?? WordReadingProgress.getSummary().attempts : WordReadingProgress.getSummary().attempts};
     const jlptLevel         = DB.getJlptLevel();
     const dailyLearningPreferences = DB.getDailyLearningPreferences();
     const studyDays         = StudyStreak.getDays();
@@ -7504,7 +7527,7 @@ Views.settings = {
     const compactDateTag    = todayStr().replace(/\D/g,'');
 
     container.innerHTML = `
-      <div class="section-header"><h1 class="section-title">設定</h1></div>
+      <div class="section-header"><h1 class="section-title">設定</h1><button class="section-jump" type="button">版本與配色 ↓</button></div>
       <div class="settings-wrap">
 
         <!-- ★ 1. Google Drive 同步狀態（最上方） -->
@@ -7595,11 +7618,11 @@ Views.settings = {
             </div>
             <div class="oc-stat-cell">
               <div style="font-size:22px;font-weight:900;color:var(--primary)">あ</div>
-              <div class="oc-stat-num">${handwritingHistory.length}</div><div class="oc-stat-label">手寫記錄</div>
+              <div class="oc-stat-num">${kanaSummary.attempts}</div><div class="oc-stat-label">手寫記錄</div>
             </div>
             <div class="oc-stat-cell">
               <div style="font-size:20px;font-weight:900;color:var(--primary)">あ→a</div>
-              <div class="oc-stat-num">${kanaReadingHistory.length}</div><div class="oc-stat-label">讀音答題</div>
+              <div class="oc-stat-num">${kanaReadingSummary.attempts}</div><div class="oc-stat-label">讀音答題</div>
             </div>
           </div>
           <button class="btn-one-click-export" id="one-click-export-btn">
@@ -7709,15 +7732,11 @@ Views.settings = {
         <details class="settings-collapsible-card">
           <summary class="settings-collapse-summary">
             <span class="settings-collapse-title"><span style="font-size:19px;font-weight:900;color:var(--primary)">あ</span>五十音手寫記錄</span>
-            <span class="settings-collapse-count">${handwritingHistory.length} 次</span>
+            <span class="settings-collapse-count">${kanaSummary.attempts} 次</span>
             <span class="settings-collapse-chevron">⌄</span>
           </summary>
           <div class="settings-card settings-collapse-body">
-            <div class="sentence-stats-row">
-              <div class="sentence-stat-box"><div class="sentence-stat-num">${kanaSummary.practiced}</div><div class="sentence-stat-label">已練假名</div></div>
-              <div class="sentence-stat-box"><div class="sentence-stat-num" style="color:var(--primary)">${kanaSummary.mastered}</div><div class="sentence-stat-label">已熟練</div></div>
-              <div class="sentence-stat-box"><div class="sentence-stat-num">${kanaSummary.averageScore}</div><div class="sentence-stat-label">平均分數</div></div>
-            </div>
+            <div class="sentence-stats-row" data-lazy-stats="handwritingHistory"></div>
             <div class="settings-btn-row">
               <button class="btn-icon btn-export" id="export-handwriting-btn" style="flex:1">匯出 CSV</button>
               <button class="btn-danger-sm" id="clear-handwriting-btn">清除全部</button>
@@ -7729,15 +7748,11 @@ Views.settings = {
         <details class="settings-collapsible-card">
           <summary class="settings-collapse-summary">
             <span class="settings-collapse-title"><span style="font-size:16px;font-weight:900;color:var(--primary)">あ→a</span>五十音讀音記錄</span>
-            <span class="settings-collapse-count">${kanaReadingHistory.length} 題</span>
+            <span class="settings-collapse-count">${kanaReadingSummary.attempts} 題</span>
             <span class="settings-collapse-chevron">⌄</span>
           </summary>
           <div class="settings-card settings-collapse-body">
-            <div class="sentence-stats-row">
-              <div class="sentence-stat-box"><div class="sentence-stat-num">${kanaReadingSummary.practiced}</div><div class="sentence-stat-label">已練假名</div></div>
-              <div class="sentence-stat-box"><div class="sentence-stat-num" style="color:var(--primary)">${kanaReadingSummary.correct}</div><div class="sentence-stat-label">答對題數</div></div>
-              <div class="sentence-stat-box"><div class="sentence-stat-num">${kanaReadingSummary.accuracy}%</div><div class="sentence-stat-label">正確率</div></div>
-            </div>
+            <div class="sentence-stats-row" data-lazy-stats="kanaReadingHistory"></div>
             <div class="settings-btn-row">
               <button class="btn-icon btn-export" id="export-kana-reading-btn" style="flex:1">匯出 CSV</button>
               <button class="btn-danger-sm" id="clear-kana-reading-btn">清除全部</button>
@@ -7749,15 +7764,11 @@ Views.settings = {
         <details class="settings-collapsible-card">
           <summary class="settings-collapse-summary">
             <span class="settings-collapse-title"><span style="font-size:16px;font-weight:900;color:var(--primary)">語→go</span>單詞讀音記錄</span>
-            <span class="settings-collapse-count">${wordReadingHistory.length} 題</span>
+            <span class="settings-collapse-count">${wordReadingSummary.attempts} 題</span>
             <span class="settings-collapse-chevron">⌄</span>
           </summary>
           <div class="settings-card settings-collapse-body">
-            <div class="sentence-stats-row">
-              <div class="sentence-stat-box"><div class="sentence-stat-num">${wordReadingSummary.practiced}</div><div class="sentence-stat-label">已練單詞</div></div>
-              <div class="sentence-stat-box"><div class="sentence-stat-num" style="color:var(--primary)">${wordReadingSummary.correct}</div><div class="sentence-stat-label">答對題數</div></div>
-              <div class="sentence-stat-box"><div class="sentence-stat-num">${wordReadingSummary.accuracy}%</div><div class="sentence-stat-label">正確率</div></div>
-            </div>
+            <div class="sentence-stats-row" data-lazy-stats="wordReadingHistory"></div>
             <div class="settings-btn-row"><button class="btn-icon btn-export" id="export-word-reading-btn" style="flex:1">匯出 CSV</button><button class="btn-danger-sm" id="clear-word-reading-btn">清除全部</button></div>
             <div class="settings-tip" style="margin-top:9px;margin-bottom:0">單詞讀音作答與模式選擇會納入完整備份及 Google Drive 同步。</div>
           </div>
@@ -8325,35 +8336,35 @@ Views.settings = {
 
     // ── 五十音手寫 ──
     document.getElementById('export-handwriting-btn')?.addEventListener('click', () => {
-      if (!handwritingHistory.length) { showToast('尚無五十音手寫記錄'); return; }
+      if (!kanaSummary.attempts) { showToast('尚無五十音手寫記錄'); return; }
       downloadCSV(KanaProgress.exportCSV(), `kana_handwriting_${dateTag}.csv`);
       showToast('✓ 五十音手寫 CSV 已匯出');
     });
     document.getElementById('clear-handwriting-btn')?.addEventListener('click', () => {
-      confirmClear('清除五十音手寫記錄', `確定要清除全部 ${handwritingHistory.length} 次手寫記錄嗎？此操作無法復原。`, () => {
+      confirmClear('清除五十音手寫記錄', `確定要清除全部 ${kanaSummary.attempts} 次手寫記錄嗎？此操作無法復原。`, () => {
         void GDrive.clearLearningHistory('handwritingHistory', KanaProgress).then(() => { showToast('已清除五十音手寫記錄，等待雲端同步'); this.refresh(container); }).catch(error => showToast(error.message, 5000));
       });
     });
 
     // ── 五十音讀音 ──
     document.getElementById('export-kana-reading-btn')?.addEventListener('click', () => {
-      if (!kanaReadingHistory.length) { showToast('尚無五十音讀音記錄'); return; }
+      if (!kanaReadingSummary.attempts) { showToast('尚無五十音讀音記錄'); return; }
       downloadCSV(KanaReadingProgress.exportCSV(), `kana_reading_${dateTag}.csv`);
       showToast('✓ 五十音讀音 CSV 已匯出');
     });
     document.getElementById('clear-kana-reading-btn')?.addEventListener('click', () => {
-      confirmClear('清除五十音讀音記錄', `確定要清除全部 ${kanaReadingHistory.length} 題讀音記錄嗎？此操作無法復原。`, () => {
+      confirmClear('清除五十音讀音記錄', `確定要清除全部 ${kanaReadingSummary.attempts} 題讀音記錄嗎？此操作無法復原。`, () => {
         void GDrive.clearLearningHistory('kanaReadingHistory', KanaReadingProgress).then(() => { showToast('已清除五十音讀音記錄，等待雲端同步'); this.refresh(container); }).catch(error => showToast(error.message, 5000));
       });
     });
 
     document.getElementById('export-word-reading-btn')?.addEventListener('click', () => {
-      if (!wordReadingHistory.length) { showToast('尚無單詞讀音記錄'); return; }
+      if (!wordReadingSummary.attempts) { showToast('尚無單詞讀音記錄'); return; }
       downloadCSV(WordReadingProgress.exportCSV(), `word_reading_${dateTag}.csv`);
       showToast('✓ 單詞讀音 CSV 已匯出');
     });
     document.getElementById('clear-word-reading-btn')?.addEventListener('click', () => {
-      confirmClear('清除單詞讀音記錄', `確定要清除全部 ${wordReadingHistory.length} 題單詞讀音記錄嗎？此操作無法復原。`, () => {
+      confirmClear('清除單詞讀音記錄', `確定要清除全部 ${wordReadingSummary.attempts} 題單詞讀音記錄嗎？此操作無法復原。`, () => {
         void GDrive.clearLearningHistory('wordReadingHistory', WordReadingProgress).then(() => { showToast('已清除單詞讀音記錄，等待雲端同步'); this.refresh(container); }).catch(error => showToast(error.message, 5000));
       });
     });
@@ -8575,9 +8586,30 @@ Views.settings = {
     const driveProgress = ({ message, percent }) => setDriveOperation(message, percent, percent >= 100 ? 'done' : 'busy');
     container.querySelector('#gd-transfer-cancel')?.addEventListener('click', () => { GDrive.cancelTransfer(); setDriveOperation('正在取消…', 0, 'cancelling'); });
 
+    container.querySelector('.section-jump')?.addEventListener('click', () => {
+      const scroller=document.getElementById('view-container');
+      scroller.scrollTo({top:scroller.scrollTop>200 ? 0 : scroller.scrollHeight,behavior:'instant'});
+    });
     mountSettingsGroups(container, AppStorage);
+    const metrics = {
+      handwritingHistory:[KanaProgress, [['practiced','已練假名'],['mastered','已熟練'],['averageScore','平均分數']]],
+      kanaReadingHistory:[KanaReadingProgress, [['practiced','已練假名'],['correct','答對題數'],['accuracy','正確率']]],
+      wordReadingHistory:[WordReadingProgress, [['practiced','已練單詞'],['correct','答對題數'],['accuracy','正確率']]]
+    };
+    for (const target of container.querySelectorAll('[data-lazy-stats]')) {
+      const details=target.closest('details');
+      const paint=()=>{
+        if(!details.open) return;
+        const [manager, fields]=metrics[target.dataset.lazyStats];
+        const summary=manager.getSummary();
+        target.innerHTML=fields.map(([key,label])=>`<div class="sentence-stat-box"><div class="sentence-stat-num">${summary[key]}${key==='accuracy'?'%':''}</div><div class="sentence-stat-label">${label}</div></div>`).join('');
+      };
+      details.addEventListener('toggle',paint);
+      paint();
+    }
     // Keep the live status nodes visible even when Drive controls are collapsed.
     const cloud = container.querySelector('[data-category="cloud"]');
+    foldDriveConfig(cloud, !!clientId);
     const summary = cloud.querySelector('summary small');
     const statusRow = cloud.querySelector('.fb-status-row');
     const syncLine = cloud.querySelector('#gd-last-sync');
@@ -8683,10 +8715,10 @@ Views.settings = {
         this.refresh(container);
       } catch (error) {
         StudyStreak.markPending();
-        setDriveOperation('練習紀錄同步失敗', 0, 'error');
+        setDriveOperation('練習紀錄同步失敗，已保留本機進度。' + (error.message || ''), 0, 'error');
         showToast('練習紀錄同步失敗：' + error.message, 3500);
         button.disabled = false;
-        button.textContent = '立即同步';
+        button.textContent = '重試同步';
       }
     });
 
@@ -8704,8 +8736,10 @@ Views.settings = {
 
     // ── 上傳備份 ──
     document.getElementById('gd-upload-btn')?.addEventListener('click', async () => {
+      let retryUpload = false;
       const btn = document.getElementById('gd-upload-btn');
       const original = btn?.innerHTML || '';
+      if (btn?.dataset && !btn.dataset.label) btn.dataset.label=original;
       const controls = [btn, document.getElementById('gd-download-btn'), document.getElementById('gd-streak-sync-btn')].filter(Boolean);
       const disabledBefore = controls.map(control => control.disabled);
       controls.forEach(control => { control.disabled = true; });
@@ -8720,6 +8754,7 @@ Views.settings = {
         showToast('✓ 備份已上傳至 Google Drive');
       } catch(err) {
         const cancelled = err.message === 'OPERATION_CANCELLED';
+        retryUpload = !cancelled && err.message !== 'TOKEN_EXPIRED';
         setDriveOperation(cancelled ? '已取消傳輸，本機資料保留' : err.message === 'DRIVE_TIMEOUT' ? 'Google Drive 連線逾時' : '備份上傳失敗', 0, cancelled ? 'cancelled' : 'error');
         if (err.message === 'NOT_SIGNED_IN')  showToast('請先登入 Google', 3000);
         else if (err.message === 'TOKEN_EXPIRED') showToast('需要 Google 重新確認授權，請再按一次操作', 3500);
@@ -8728,7 +8763,10 @@ Views.settings = {
         else showToast('上傳失敗：' + err.message, 3000);
       } finally {
         controls.forEach((control, index) => { if (control.isConnected) control.disabled = disabledBefore[index]; });
-        if (btn?.isConnected) btn.innerHTML = original;
+        if (btn?.isConnected) {
+          if (retryUpload) btn.textContent='重試上傳';
+          else btn.innerHTML=btn.dataset?.label || original;
+        }
         const account = document.getElementById('gd-account-status');
         const dot = document.getElementById('gd-account-dot');
         const signedIn = GDrive.isSignedIn();
@@ -9007,14 +9045,19 @@ document.addEventListener('DOMContentLoaded', async () => {
       const inQuiz  = !!document.getElementById('letter-wrap');
       const inEssay = !!document.querySelector('.essay-textarea');
       const inReading = !!document.querySelector('.reading-quiz-shell');
-      const blocked = inQuiz || inEssay;
+      const blocked = inQuiz || inEssay || !!document.querySelector('.kana-setup-page,.report-kana');
       const maxScroll = Math.max(0, _scroller.scrollHeight - _scroller.clientHeight);
       const nearBottom = (maxScroll - _scroller.scrollTop) < 220;
+      const jump = _scroller.querySelector('.section-jump');
+      if(jump) {
+        const label = _scroller.scrollTop > 200 ? '回到頂端 ↑' : '版本與配色 ↓';
+        if(jump.textContent!==label) jump.textContent=label;
+      }
       if (_backTopBtn) {
-        _backTopBtn.style.display = (!blocked && _scroller.scrollTop > 200) ? 'flex' : 'none';
+        _backTopBtn.style.display = (!blocked && Router.currentView !== 'settings' && Router.currentView !== 'database' && _scroller.scrollTop > 200) ? 'flex' : 'none';
       }
       if (_goBottomBtn) {
-        _goBottomBtn.style.display = (!blocked && (Router.currentView === 'settings' || inReading) && maxScroll > 260 && !nearBottom) ? 'flex' : 'none';
+        _goBottomBtn.style.display = (!blocked && inReading && maxScroll > 260 && !nearBottom) ? 'flex' : 'none';
       }
     };
     window.updateScrollFabs = updateScrollFabs;
@@ -9053,6 +9096,22 @@ document.addEventListener('DOMContentLoaded', async () => {
       console.info('[VersionManager] Startup update check skipped:', error.message);
     }
   };
+  // Precompute large collections off the UI thread. A new attempt or restore
+  // changes the revision and invalidates any outstanding worker result.
+  const primeHistory = async () => {
+    for (const [manager, job] of [[KanaReadingProgress,'reading-progress'],[KanaProgress,'writing-progress']]) {
+      const key = manager.historyKey, version = AppStorage.getCollectionVersion(key);
+      if (isPracticeActive(document,Router) || AppStorage.atomicLock || AppStorage.readOnly) break;
+      if (AppStorage.getStatus().recordCounts?.[key] < 2000 || version === manager._progressVersion) continue;
+      try {
+        const rows = await BackgroundJobs.run(job, AppStorage.getRecordCollection(key));
+        manager.primeProgress(version, rows);
+      } catch { /* The first interactive read can compute the same result locally. */ }
+    }
+    resumeAppUpdateWhenSafe();
+  };
+  if ('requestIdleCallback' in window) requestIdleCallback(primeHistory);
+  else setTimeout(primeHistory,1800);
   if ('requestIdleCallback' in window) requestIdleCallback(checkForStartupUpdate, { timeout: 4000 });
   else setTimeout(checkForStartupUpdate, 1500);
 

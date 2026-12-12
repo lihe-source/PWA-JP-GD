@@ -99,9 +99,7 @@ export function mergeHandwritingHistory(...collections) {
   return [...byId.values()].sort((a, b) => b.ts - a.ts || a.id.localeCompare(b.id));
 }
 
-export function buildKanaProgress(history = []) {
-  const progress = new Map();
-  mergeHandwritingHistory(history).forEach(entry => {
+function addToProgress(progress, entry) {
     const key = `${entry.script}:${entry.character}`;
     const current = progress.get(key) || {
       key,
@@ -123,12 +121,15 @@ export function buildKanaProgress(history = []) {
       current.lastScore = entry.score;
     }
     current.mastered = current.bestScore >= 80;
+    current.averageScore = Math.round(current.totalScore / current.attempts);
     progress.set(key, current);
-  });
-  return [...progress.values()].map(item => ({
-    ...item,
-    averageScore: item.attempts ? Math.round(item.totalScore / item.attempts) : 0
-  })).sort((a, b) => a.key.localeCompare(b.key));
+}
+
+export function buildKanaProgress(history = [], normalized = false) {
+  const progress = new Map();
+  const records = normalized ? history : mergeHandwritingHistory(history);
+  for (const entry of records) addToProgress(progress,entry);
+  return [...progress.values()].sort((a,b) => a.key.localeCompare(b.key));
 }
 
 function csvEscape(value) {
@@ -184,12 +185,29 @@ export class KanaProgressManager {
       ts: now,
       date: new Date(now).toLocaleDateString('en-CA')
     };
+    const before = this.storage.getCollectionVersion?.(this.historyKey);
     if (typeof this.storage.appendRecord === 'function') this.storage.appendRecord(this.historyKey, entry);
     else this.saveHistory([entry, ...this.getHistory()]);
+    const after = this.storage.getCollectionVersion?.(this.historyKey);
+    if (before != null && this._progressVersion === before && after === before+1 && this.storage.appendRecord) {
+      const normalized = mergeHandwritingHistory([entry])[0];
+      if (normalized) addToProgress(this._progressMap,normalized);
+      this._progressVersion = after;
+    }
     return entry;
   }
 
-  getProgress() { return buildKanaProgress(this.getHistory()); }
+  primeProgress(version, rows) {
+    if (version == null || version !== this.storage.getCollectionVersion?.(this.historyKey) || version === this._progressVersion) return;
+    this._progressMap = new Map(rows.map(item => [item.key,item]));
+    this._progressVersion = version;
+  }
+  getProgress() {
+    const version = this.storage.getCollectionVersion?.(this.historyKey);
+    if (version == null) return buildKanaProgress(this.getHistory(),true);
+    if (this._progressVersion !== version) this.primeProgress(version, buildKanaProgress(this.getHistory(),true));
+    return [...this._progressMap.values()].map(item => ({...item})).sort((a,b) => a.key.localeCompare(b.key));
+  }
 
   getSummary() {
     const version = this.storage.getCollectionVersion?.(this.historyKey);

@@ -1,7 +1,7 @@
-import { mergeStudyDays } from './study-streak.js?v=V1_6_7';
-import { mergeHandwritingHistory } from './japanese-learning.js?v=V1_6_7';
-import { mergeKanaReadingHistory } from './kana-reading.js?v=V1_6_7';
-import { mergeWordReadingHistory } from './word-reading.js?v=V1_6_7';
+import { mergeStudyDays } from './study-streak.js?v=V1_7_0';
+import { mergeHandwritingHistory } from './japanese-learning.js?v=V1_7_0';
+import { mergeKanaReadingHistory } from './kana-reading.js?v=V1_7_0';
+import { mergeWordReadingHistory } from './word-reading.js?v=V1_7_0';
 
 export function mergeDeletedRecords(...lists) {
   const ids = new Set();

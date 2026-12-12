@@ -1,4 +1,4 @@
-import { KANA_ROWS, MIXED_KANA_COUNTS } from './kana-data.js?v=V1_6_7';
+import { KANA_ROWS, MIXED_KANA_COUNTS } from './kana-data.js?v=V1_7_0';
 // Portable settings only. Never include OAuth tokens, device identities or learning records.
 const FORMAT = 'japanese-pwa-settings';
 const ITERATIONS = 600000;

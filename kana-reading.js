@@ -1,4 +1,4 @@
-import { legacyAttemptIds } from './japanese-learning.js?v=V1_6_7';
+import { legacyAttemptIds } from './japanese-learning.js?v=V1_7_0';
 
 export const KANA_READING_ACCURACY_TARGET = 90;
 
@@ -63,9 +63,7 @@ export function mergeKanaReadingHistory(...collections) {
   return [...byId.values()].sort((a, b) => b.ts - a.ts || a.id.localeCompare(b.id));
 }
 
-export function buildKanaReadingProgress(history = []) {
-  const progress = new Map();
-  mergeKanaReadingHistory(history).forEach(entry => {
+function addToProgress(progress, entry) {
     const key = `${entry.script}:${entry.character}`;
     const current = progress.get(key) || {
       key,
@@ -83,13 +81,16 @@ export function buildKanaReadingProgress(history = []) {
       current.lastPracticedAt = entry.ts;
       current.lastAnswer = entry.answer;
     }
+    current.accuracy = Math.round(current.correct / current.attempts * 100);
+    current.mastered = current.correct / current.attempts >= 0.8;
     progress.set(key, current);
-  });
-  return [...progress.values()].map(item => ({
-    ...item,
-    accuracy: item.attempts ? Math.round(item.correct / item.attempts * 100) : 0,
-    mastered: item.attempts > 0 && item.correct / item.attempts >= 0.8
-  })).sort((a, b) => a.key.localeCompare(b.key));
+}
+
+export function buildKanaReadingProgress(history = [], normalized = false) {
+  const progress = new Map();
+  const records = normalized ? history : mergeKanaReadingHistory(history);
+  for (const entry of records) addToProgress(progress,entry);
+  return [...progress.values()].sort((a,b) => a.key.localeCompare(b.key));
 }
 
 function csvEscape(value) {
@@ -146,12 +147,29 @@ export class KanaReadingProgressManager {
       ts: now,
       date: new Date(now).toLocaleDateString('en-CA')
     };
+    const before = this.storage.getCollectionVersion?.(this.historyKey);
     if (typeof this.storage.appendRecord === 'function') this.storage.appendRecord(this.historyKey, entry);
     else this.saveHistory([entry, ...this.getHistory()]);
+    const after = this.storage.getCollectionVersion?.(this.historyKey);
+    if (before != null && this._progressVersion === before && after === before+1 && this.storage.appendRecord) {
+      const normalized = mergeKanaReadingHistory([entry])[0];
+      if (normalized) addToProgress(this._progressMap,normalized);
+      this._progressVersion = after;
+    }
     return entry;
   }
 
-  getProgress() { return buildKanaReadingProgress(this.getHistory()); }
+  primeProgress(version, rows) {
+    if (version == null || version !== this.storage.getCollectionVersion?.(this.historyKey) || version === this._progressVersion) return;
+    this._progressMap = new Map(rows.map(item => [item.key,item]));
+    this._progressVersion = version;
+  }
+  getProgress() {
+    const version = this.storage.getCollectionVersion?.(this.historyKey);
+    if (version == null) return buildKanaReadingProgress(this.getHistory(),true);
+    if (this._progressVersion !== version) this.primeProgress(version, buildKanaReadingProgress(this.getHistory(),true));
+    return [...this._progressMap.values()].map(item => ({...item})).sort((a,b) => a.key.localeCompare(b.key));
+  }
 
   getWeakKeys() {
     const version = this.storage.getCollectionVersion?.(this.historyKey);
@@ -175,14 +193,12 @@ export class KanaReadingProgressManager {
     return summary;
   }
   _computeSummary() {
-    const history = this.getHistory();
-    const progress = buildKanaReadingProgress(history);
-    const correct = history.filter(item => item.correct).length;
+    const progress = this.getProgress();
+    const correct = progress.reduce((sum,row) => sum+row.correct,0);
+    const attempts = progress.reduce((sum,row) => sum+row.attempts,0);
     return {
-      attempts: history.length,
-      correct,
-      wrong: history.length - correct,
-      accuracy: history.length ? Math.round(correct / history.length * 100) : 0,
+      attempts, correct, wrong:attempts-correct,
+      accuracy: attempts ? Math.round(correct/attempts*100) : 0,
       practiced: progress.length,
       mastered: progress.filter(item => item.mastered).length,
       hiraganaPracticed: progress.filter(item => item.script === 'hiragana').length,

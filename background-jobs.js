@@ -1,7 +1,12 @@
-import { BackupSchema } from './backup-schema.js?v=V1_6_7';
+import { BackupSchema } from './backup-schema.js?v=V1_7_0';
+
+import {buildKanaReadingProgress} from './kana-reading.js?v=V1_7_0';
+import {buildKanaProgress} from './japanese-learning.js?v=V1_7_0';
 
 // Heavy pure work is isolated from the input/drawing thread. No credentials are sent to the worker.
 export function executeBackgroundJob(type, payload) {
+  if (type === 'reading-progress') return buildKanaReadingProgress(payload);
+  if (type === 'writing-progress') return buildKanaProgress(payload);
   if (type === 'prepare-backup') {
     const data = BackupSchema.attach(payload.collections, payload.metadata);
     const serialized = JSON.stringify(data);
@@ -25,7 +30,7 @@ export function executeBackgroundJob(type, payload) {
 export class BackgroundJobRunner {
   constructor({ workerFactory, timeoutMs = 45000 } = {}) {
     this._customFactory = !!workerFactory;
-    this.workerFactory = workerFactory || (() => new Worker(new URL('./data-worker.js?v=V1_6_7', import.meta.url), { type: 'module' }));
+    this.workerFactory = workerFactory || (() => new Worker(new URL('./data-worker.js?v=V1_7_0', import.meta.url), { type: 'module' }));
     this.timeoutMs = timeoutMs;
     this.active = new Set();
     this.idleWorker = null;

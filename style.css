@@ -4611,7 +4611,7 @@ body { background: var(--bg); }
 }
 .study-streak-card::after {
   display: block; z-index: -1; inset: 0 0 auto auto; width: 112px; height: 112px;
-  border-radius: 0; background: url('icon-192.png?v=V1_6_7') center / cover;
+  border-radius: 0; background: url('icon-192.png?v=V1_7_0') center / cover;
   mask-image: radial-gradient(ellipse closest-side,#000 75%,transparent 100%);
   mix-blend-mode: lighten;
 }
@@ -4891,3 +4891,144 @@ body { background: var(--bg); }
 .practice-keyboard .kana-spelling { padding-block: 5px 8px; }
 .practice-keyboard .kana-spelling .quiz-word-info { margin-bottom: 8px; }
 .practice-keyboard .kana-spelling .letter-input-wrap { margin-bottom: 8px; }
+/* V1.7 — compact navigation and accessible controls */
+#view-container :is(button:not(.letter-box-vis),summary,.radio-option,select),#bottom-nav button {min-height:45px}
+#view-container :is(.btn-icon,.db-word-edit-btn,.db-tts-btn,.toggle-vis,.hero-refresh-btn,.tts-inline-btn,.kana-back-btn) {min-width:45px}
+#view-container .toggle-vis {height:45px}
+#view-container :is(.settings-tip,.backup-scope-note,.sync-scope-note,.kana-row-summary,.kana-repeat-summary,.practice-summary-strip span,.kana-summary-strip span,.mixed-kana-status,.stats-export-note,.stats-table-hint,.practice-compact-heading p,.radio-sub,.kana-reading-question-card>p,.fb-last-sync,.daily-vocab-foot,.daily-vocab-side>span,.kana-result-list span,.kana-inline-metrics span) {font-size:13px;line-height:1.45}
+#view-container :is(.db-word-zh,.kana-reading-feedback>div,.fb-status-text,.db-local-search,.kana-setup-compact .option-label) {font-size:15px}
+#view-container :is(.section-jump,.word-actions-menu summary,.drive-advanced summary) {font-size:14px;font-weight:650;color:var(--primary);cursor:pointer}
+.section-jump {display:flex;align-items:center;padding:0 12px;border-radius:10px;border:1px solid var(--border);background:var(--card-bg);font-weight:700}
+#settings-view .section-header {padding-block:6px}
+.drive-advanced {margin-top:8px;padding:0 10px;border:1px solid var(--border);border-radius:10px;background:var(--card-bg)}
+.drive-advanced summary {line-height:45px!important;font-weight:700}
+.drive-advanced .settings-card {padding:0 0 12px;border:0;box-shadow:none}
+.settings-category-body>.settings-card {padding:12px}
+#view-container :is(.drive-advanced input,.settings-wrap input[type="password"],.settings-wrap input[type="text"]) {min-height:45px}
+#view-container .settings-category>summary small {font-size:13px}
+#view-container .home-dashboard .study-streak-card {padding:13px 16px 12px;align-self:start}
+.home-dashboard .study-streak-card::after {width:77px;height:77px}
+.home-dashboard .study-streak-card h2 {font-size:23px;line-height:1.2;margin:2px 68px 4px 0}
+.home-dashboard .study-streak-card .study-streak-today {font-size:13px;display:inline-block;margin:0 8px 0 0}
+.today-score {display:inline-block;font-size:13px;line-height:1.55;color:#fff9ed}
+.home-dashboard .journal-metrics {margin:9px 0}
+.journal-metrics strong {font-size:26px}
+.journal-metrics span,.journal-metrics small,.week-dateline {font-size:13px}
+.study-week {padding:7px 0}
+.home-dashboard .journal-start {margin-top:9px;font-size:15px;min-height:46px}
+.home-practice-links .home-menu-grid .menu-card {padding:8px;min-height:66px;gap:8px}
+.menu-card small {font-size:13px}
+[data-nav=weak] .menu-glyph {color:#90364b;background:#fbe5e9}
+[data-nav=spell] .menu-glyph {color:#58438b;background:#ede7f8}
+.home-hero:has(.hero-idle) {min-height:0;padding-block:11px}
+.home-hero .hero-idle {margin:0;padding:5px 0 0;font-size:14px}
+@media (max-width:390px) {
+  .home-dashboard {padding-inline:10px}
+  .home-practice-links .home-menu-grid .menu-card {gap:6px;padding:7px}
+  .menu-card .menu-glyph {flex-basis:28px;height:36px;font-size:22px}
+  .home-dashboard .home-menu-grid {gap:7px}
+  .menu-card small {font-size:13px;line-height:1.3}
+}
+@media (min-width:760px) {
+  .home-dashboard > .study-streak-card {grid-row:2}
+  .home-dashboard > .home-hero {grid-row:3;grid-column:1/-1}
+  .home-dashboard > .sentence-log-section {grid-row:4;grid-column:1/-1}
+  .home-practice-links .home-menu-grid .menu-card {flex-direction:row;align-items:center;min-height:69px}
+}
+/* The page is the only vertical scroll owner. */
+#database-view .db-list-scroll {max-height:none;overflow:visible}
+#db-list {scroll-margin-top:145px}
+#database-view .db-toolbar {display:flex;align-items:start;gap:8px;overflow:visible;padding-block:0 6px}
+.word-actions-menu {flex:1;min-width:0}
+.word-actions-menu summary {display:flex;align-items:center;justify-content:center;gap:10px;list-style:none;background:var(--card-bg);border:1px solid var(--border);border-radius:10px;font-weight:700}
+.word-actions-menu summary::-webkit-details-marker {display:none}
+.word-actions-menu>div {display:grid;grid-template-columns:1fr 1fr;gap:6px;padding-top:7px}
+.word-actions-menu>div button {width:100%;justify-content:center}
+#database-view .db-toolbar:has(.word-actions-menu) .btn-add {flex:1;justify-content:center}
+#database-view .db-local-search {position:sticky;top:58px;margin:0;z-index:3;padding:6px 12px 9px;background:var(--bg);font-size:0}
+#database-view .db-local-search input {margin:0;min-height:46px}
+.db-sort-bar {flex-wrap:wrap}
+.db-word-main,.db-word-en,.db-word-zh,.db-word-phonetic {min-width:0;overflow-wrap:anywhere}
+#db-list .db-word-card {padding:9px 11px;margin-bottom:6px;gap:8px}
+#db-list .db-word-phonetic {font-size:14px;line-height:1.4;color:var(--primary)}
+#db-list .db-word-meta {font-size:13px;margin-top:3px}
+#db-list .db-word-actions {flex-direction:row;align-items:center;gap:5px}
+#db-list .db-word-actions button {width:45px;height:45px}
+#db-list .db-word-actions svg {width:18px;height:18px}
+#db-list .db-word-pos {font-size:13px}
+@media (max-width:359px){#db-list .db-word-actions {flex-direction:column} .db-sort-label {display:none}}
+/* Keep the primary action in the native scroll viewport above navigation. */
+#view-container:has(.kana-setup-page) {scroll-padding-bottom:78px}
+#view-container .kana-setup-page,#view-container .kana-setup-card,#view-container .practice-compact-card {overflow:visible}
+#view-container .kana-setup-page .kana-start-btn,#start-btn {position:sticky;bottom:6px;z-index:3;min-height:51px;margin-top:10px;box-shadow:0 0 0 6px var(--card-bg),0 -8px 10px var(--card-bg);font-size:16px}
+#view-container .kana-setup-page .kana-start-btn:disabled {opacity:1;background:var(--panel-tint);color:var(--text-muted)}
+#view-container .mixed-row-picker .kana-row-grid {grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#view-container .mixed-row-picker .kana-row-chip {padding-inline:2px;font-size:14px}
+#view-container .mixed-row-picker [data-mixed-group]:not(.selected) {background:var(--panel-tint);color:var(--primary)}
+#view-container .mixed-row-picker .kana-row-group-title {margin:0;line-height:1.3}
+#view-container .kana-reading-feedback {min-height:82px;display:grid;align-content:start}
+#view-container .kana-reading-feedback>div {padding:9px 12px;line-height:1.35;overflow-wrap:anywhere}
+#view-container .kana-reading-feedback strong {font-size:16px}
+.practice-keyboard #view-container .kana-reading-feedback {min-height:74px;margin-block:5px}
+.practice-keyboard #view-container .kana-reading-feedback>div {font-size:14px;padding:7px 10px}
+#view-container .kana-spelling .quiz-chinese {font-size:clamp(27px,7.6vw,35px)}
+#view-container .kana-spelling .quiz-phonetic {font-size:23px}
+#view-container .kana-spelling .letter-box-vis {font-size:26px;height:49px}
+#view-container .kana-spelling .quiz-hint {font-size:14px}
+#view-container .kana-session[data-layout] .kana-canvas-card {padding:5px}
+.kana-session .kana-session-body {gap:5px}
+.kana-session .kana-canvas-tools {margin-top:5px}
+.kana-session[data-layout] .kana-reference-card {padding-block:4px}
+/* Five-column kana reports */
+#stats-view .kana-stats-summary {margin-inline:12px;gap:7px}
+.report-kana {margin:10px 12px 14px;padding:10px;background:var(--card-bg);border:1px solid var(--border);border-radius:14px}
+.report-controls {display:flex;gap:5px;padding:4px;background:var(--panel-tint);border-radius:12px}
+.report-controls button {flex:1;border:0;border-radius:9px;font-weight:700;font-size:15px;color:var(--text);background:transparent;padding:2px 4px}
+.report-controls [aria-pressed=true] {background:var(--primary-dark);color:white}
+.report-controls.filters {margin-top:6px;background:transparent;padding:0}
+.report-controls.filters button {border:1px solid var(--border);font-size:14px}
+.report-controls.filters [aria-pressed=true] {color:var(--primary);background:var(--primary-faint);border-color:var(--primary)}
+.report-help,.report-empty {font-size:14px;line-height:1.5;color:var(--text-muted);margin:9px 0}
+.report-empty,.report-detail {padding-block:12px;text-align:center;line-height:1.6}
+.report-weak {margin:0 0 10px;padding:10px}
+.report-kana .kana-stat-grid {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.report-kana .kana-stat-item {display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;padding:7px 0;border:1px solid var(--border);background:var(--bg);border-radius:10px;line-height:1.22;min-width:0}
+.report-kana .kana-stat-item b {font:700 24px/1.1 system-ui,sans-serif;color:var(--text)}
+.report-kana .kana-stat-item span {font-size:13px;color:var(--text-muted)}
+.report-kana .kana-stat-item strong {font:700 14px/1.25 system-ui,sans-serif;color:inherit}
+.report-kana .kana-stat-item.perfect {background:#e6f4eb;color:#165d46;border-color:#a8d5bd}
+.report-kana .kana-stat-item.on-target {background:#e6f2fe;color:#184e81;border-color:#b9d4e9}
+.report-kana .kana-stat-item.unseen {color:var(--text-muted)}
+.report-kana .kana-stat-item:is(.perfect,.on-target,.stats-below-target) span {color:inherit}
+#stats-view :is(#kana-stats-practice-btn,#kana-reading-stats-practice-btn) {margin:0 12px;width:calc(100% - 24px)}
+@media (min-width:760px) {
+ .report-kana {max-width:700px;margin-inline:auto;padding:16px}
+ .report-kana .kana-stat-grid {gap:9px}
+ .report-kana .kana-stat-item b {font-size:30px}
+ .report-kana .kana-stat-item span,.report-kana .kana-stat-item strong {font-size:16px}
+}
+@media (max-width:370px) {
+ .report-kana {margin-inline:6px;padding:7px}
+ .report-kana .kana-stat-grid {gap:4px}
+ .report-controls.filters button {font-size:13px}
+}
+
+
+#daily-reminder-time {min-height:45px!important}
+#view-container .db-local-search {font-size:0}
+#database-view .db-sort-bar {padding-bottom:2px}
+#view-container .db-toolbar .btn-icon {font-size:14px}
+#view-container .db-word-card {min-height:0}
+#view-container .db-tts-btn {margin:0}
+#view-container .db-word-actions {gap:5px}
+#view-container .db-word-meta {line-height:1.25}
+#view-container .kana-row-picker>summary {display:flex;align-items:center}
+#view-container .kana-reading-stat-note {font-size:14px}
+#view-container .report-kana .kana-stat-item {touch-action:manipulation}
+#view-container .db-list-scroll:has(.db-empty) {min-height:0}
+#view-container .db-local-search input {font-size:16px}
+@media(max-width:470px) {
+ .home-dashboard .study-streak-card::after {width:65px;height:65px}
+ .home-dashboard .study-streak-card h2 {margin-bottom:4px}
+ .today-score {font-variant-numeric:tabular-nums}
+}

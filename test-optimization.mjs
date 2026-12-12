@@ -244,3 +244,66 @@ test('settings place cloud first, retain saved disclosure preferences and keep d
     }
   } finally { globalThis.document = oldDocument; }
 });
+
+import { sampleWords, toggleRows } from './practice-tools.js';
+import { KanaReadingProgressManager } from './kana-reading.js';
+import { KanaProgressManager } from './japanese-learning.js';
+
+test('newest spelling respects creation dates and de-duplicates a short pool', () => {
+  const a = {id:'1',createdAt:'2026/12/10'}, b = {id:'2',createdAt:'2026-12-01'};
+  assert.deepEqual(sampleWords([b,a,b],10,'newest',['2']), [a,b]);
+  assert.deepEqual(sampleWords([a,b,a],1,'random',['2'],()=>0.5),[b]);
+  assert.deepEqual(sampleWords([],30,'random'),[]);
+});
+test('group toggles complete a partial row selection and preserve other rows', () => {
+  const group = ['ga','za','da','ba'];
+  const selected = toggleRows(['a','ga'],group);
+  assert.deepEqual(selected,['a',...group]);
+  assert.deepEqual(toggleRows(selected, group),['a']);
+});
+for (const writing of [false, true]) {
+  const job = writing ? 'writing-progress' : 'reading-progress';
+  test(job+' updates locally, ignores stale background results and invalidates on restore', () => {
+    globalThis.crypto ||= webcrypto;
+    let reads=0, v=0, rows=[];
+    const storage={
+      getCollectionVersion:()=>v,
+      getRecordCollection:()=>{reads++;return rows},
+      appendRecord:(_,e)=>{rows.unshift(e);v++},
+      replaceRecordCollection:(_,list)=>{rows=list;v++}
+    };
+    const manager=writing ? new KanaProgressManager(storage) : new KanaReadingProgressManager(storage);
+    const kana={character:'あ',script:'hiragana',row:'a',romaji:'a'};
+    assert.deepEqual(manager.getProgress(),[]);
+    const first=writing ? manager.recordAttempt(kana,{score:74}) : manager.recordAttempt(kana,'i',false);
+    first.ts-=100;
+    manager.saveHistory([first]);
+    assert.equal(manager.getWeakKeys().size,1);
+    const before=reads;
+    if (writing) manager.recordAttempt(kana,{score:80});
+    else manager.recordAttempt(kana,'a',true);
+    manager.primeProgress(v-1,[]);
+    const full=executeBackgroundJob(job,rows);
+    assert.deepEqual(manager.getProgress(),full);
+    assert.equal(manager.getSummary().attempts,2);
+    assert.equal(manager.getWeakKeys().size,writing ? 0 : 1);
+    assert.equal(reads,before);
+    manager.saveHistory([]);
+    manager.primeProgress(v-1,full);
+    assert.equal(manager.getSummary().attempts,0);
+    assert.equal(manager.getWeakKeys().size,0);
+    assert.equal(reads,before+1);
+  });
+}
+test('home daily totals update after a reading append, restore and local date change', () => {
+  const s=memoryStorage(), day='2026-12-12';
+  s.replaceRecordCollection('kanaReadingHistory',[{id:'a',ts:+new Date(day+'T23:59:59'),correct:true}]);
+  s.appendRecord('wordReadingHistory',{id:'b',date:day,correct:false});
+  assert.equal(s.dailyReadingTotals(day).total,2);
+  assert.equal(s.dailyReadingTotals(day).correct,1);
+  s.appendRecord('wordReadingHistory',{id:'c',date:day,correct:true});
+  assert.equal(s.dailyReadingTotals(day).correct,2);
+  s.replaceRecordCollection('wordReadingHistory',[]);
+  assert.equal(s.dailyReadingTotals(day).total,1);
+  assert.equal(s.dailyReadingTotals('2026-12-13').total,0);
+});

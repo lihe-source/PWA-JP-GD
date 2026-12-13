@@ -1,4 +1,4 @@
-# 日文練習 PWA V1.7.0
+# 日文練習 PWA V1.7.1
 
 日本語詞彙、五十音手寫與讀音練習，可安裝為離線 PWA。學習資料存在裝置上的 IndexedDB。Google Drive 負責備份及跨裝置學習紀錄，Cloudflare Worker 搭配 D1 處理每日提醒。
 
@@ -115,7 +115,7 @@ iPhone 從主畫面開啟時，導覽列貼齊可用畫面的底邊。閱讀與�
 
 ## 更新部署
 
-1. 將 `PWA-Japanese-GD-V1_7_0-FLAT.zip` 解壓縮。將解壓後的全部專案檔案放到原 GitHub Pages 位置，使 `index.html` 保持在原網址。
+1. 將 `PWA-Japanese-GD-V1_7_1-FLAT.zip` 解壓縮。將解壓後的全部專案檔案放到原 GitHub Pages 位置，使 `index.html` 保持在原網址。
 2. 目前已使用提醒 Worker V1.4.2 的部署，更新前端即可。從更早的 Worker 版本更新時，可在有 Cloudflare 專案權限的環境執行以下命令。現有 D1 資料表、訂閱與 VAPID 金鑰可繼續使用。
 
    ```sh
@@ -123,7 +123,7 @@ iPhone 從主畫面開啟時，導覽列貼齊可用畫面的底邊。閱讀與�
    npm run worker:deploy
    ```
 
-3. Pages 發佈後開啟 App。設定頁的「當前版本」和「最新版本」應顯示 V1.7.0。提醒服務根網址的版本應顯示 V1.4.2。本次發佈沿用 IndexedDB schema 3 及原有 Cloudflare D1 schema。
+3. Pages 發佈後開啟 App。設定頁的「當前版本」和「最新版本」應顯示 V1.7.1。提醒服務根網址的版本應顯示 V1.4.2。本次發佈沿用 IndexedDB schema 3 及原有 Cloudflare D1 schema。
 
 ## 設定檔與資料備份
 

@@ -1,4 +1,4 @@
-import { legacyAttemptIds } from './japanese-learning.js?v=V1_7_0';
+import { legacyAttemptIds } from './japanese-learning.js?v=V1_7_1';
 
 export const KANA_READING_ACCURACY_TARGET = 90;
 

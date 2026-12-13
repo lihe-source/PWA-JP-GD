@@ -4611,7 +4611,7 @@ body { background: var(--bg); }
 }
 .study-streak-card::after {
   display: block; z-index: -1; inset: 0 0 auto auto; width: 112px; height: 112px;
-  border-radius: 0; background: url('icon-192.png?v=V1_7_0') center / cover;
+  border-radius: 0; background: url('icon-192.png?v=V1_7_1') center / cover;
   mask-image: radial-gradient(ellipse closest-side,#000 75%,transparent 100%);
   mix-blend-mode: lighten;
 }

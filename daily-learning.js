@@ -1,4 +1,4 @@
-import { KANA_ROWS } from './kana-data.js?v=V1_7_0';
+import { KANA_ROWS } from './kana-data.js?v=V1_7_1';
 
 export const DAILY_LEARNING_SOURCES = Object.freeze({
   DATABASE: 'database',
@@ -185,6 +185,33 @@ export function normalizeDailyVocabulary(items, { level = 'N5', rows = ['all'], 
     if (result.length >= limit) break;
   }
   return result;
+}
+
+// Common beginner vocabulary for a duplicate or out-of-scope model response.
+const beginnerNouns = [
+  ['学校','がっこう','學校'], ['駅','えき','車站'], ['水','みず','水'], ['本','ほん','書'],
+  ['猫','ねこ','貓'], ['犬','いぬ','狗'], ['傘','かさ','雨傘'], ['靴','くつ','鞋子'],
+  ['机','つくえ','書桌'], ['椅子','いす','椅子'], ['時計','とけい','時鐘'], ['家','いえ','家'],
+  ['山','やま','山'], ['川','かわ','河川'], ['魚','さかな','魚'], ['肉','にく','肉'],
+  ['卵','たまご','雞蛋'], ['朝','あさ','早晨'], ['海','うみ','海'], ['花','はな','花'],
+  ['バス','バス','公車'], ['タクシー','タクシー','計程車'], ['カメラ','カメラ','相機'],
+  ['テレビ','テレビ','電視'], ['ラジオ','ラジオ','收音機'], ['ホテル','ホテル','飯店'],
+  ['トイレ','トイレ','洗手間'], ['テーブル','テーブル','桌子'], ['ペン','ペン','筆'],
+  ['ノート','ノート','筆記本'], ['コーヒー','コーヒー','咖啡'], ['コップ','コップ','杯子'],
+  ['スプーン','スプーン','湯匙'], ['フォーク','フォーク','叉子'], ['ナイフ','ナイフ','刀子'],
+  ['シャツ','シャツ','襯衫'], ['ドア','ドア','門'], ['カレンダー','カレンダー','月曆'],
+  ['カレー','カレー','咖哩'], ['スーパー','スーパー','超級市場']
+].map(([word, reading, meaning]) => ({ word, reading, meaning, level: 'N5', partOfSpeech: '名詞' }));
+
+export function selectLocalDailyWord(preferences, recentWords, preferredScript) {
+  if (preferences.level !== 'N5') return null;
+  const key = word => katakanaToHiragana(word.normalize('NFKC'));
+  const excluded = new Set(recentWords.map(key));
+  const available = normalizeDailyVocabulary(beginnerNouns, { ...preferences, limit: beginnerNouns.length })
+    .filter(item => !excluded.has(key(item.word)));
+  const preferred = available.filter(item => (/^[ァ-ヺー]+$/u.test(item.word) ? 'katakana' : 'hiragana') === preferredScript);
+  const pool = preferred.length ? preferred : available;
+  return pool[Math.floor(Math.random() * pool.length)] || null;
 }
 
 export function parseDailyVocabularyResponse(raw, options = {}) {

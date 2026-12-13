@@ -1,3 +1,4 @@
+import {readArray} from './interaction-runtime.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -180,7 +181,7 @@ test('daily script preferences survive actual DB save, backup, restore, and inva
   const app=await readFile(new URL('./app.js',import.meta.url),'utf8');
   const source=app.slice(app.indexOf('const DB = {'),app.indexOf('\nfunction getOrCreateJapaneseDeviceId()'));
   const data=new Map();const storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
-  const context={DAILY_LEARNING_SOURCES,AppStorage:storage,normalizeDailyLearningPreferences,normalizeDailyVocabulary,dailyLearningSignature,todayStr:()=> '2026-10-19',JAPANESE_DEFAULTS:{jlptLevel:'N5'},STUDY_DAYS_CSV_HEADER:'date,type'};
+  const context={readArray,DAILY_LEARNING_SOURCES,AppStorage:storage,normalizeDailyLearningPreferences,normalizeDailyVocabulary,dailyLearningSignature,todayStr:()=> '2026-10-19',JAPANESE_DEFAULTS:{jlptLevel:'N5'},STUDY_DAYS_CSV_HEADER:'date,type'};
   vm.runInNewContext(source+'\nthis.db=DB',context);const db=context.db;
   const scriptRows={hiragana:['a','ka','ga'],katakana:['sa','ta']};
   db.saveDailyLearningPreferences({source:'level',scriptRows});
@@ -194,4 +195,32 @@ test('daily script preferences survive actual DB save, backup, restore, and inva
   assert.deepEqual(db.getDailyLearningPreferences().scriptRows,scriptRows);
   db.saveDailyLearningPreferences({rows:['na']});
   assert.deepEqual(db.getDailyLearningPreferences().scriptRows,{hiragana:['na'],katakana:[]});
+});
+test('N5 full-scope refresh survives thirty repeated bread responses across consecutive recommendations', async () => {
+  const {createGeminiClient}=await import('./gemini-client.js');
+  const client=createGeminiClient({getApiKey:()=> 'fixture'});
+  client.ensureModelCatalog=async()=>[];
+  client._shortTaskModels=()=>['mock'];
+  const bread={word:'パン',reading:'パン',meaning:'麵包',level:'N5'};
+  client._callStructured=async()=>({text:JSON.stringify([bread]),finishReason:'STOP'});
+  const recentWords=['パン'];
+  for(let i=0;i<30;i++){
+    const [next]=await client.generateDailyVocabulary({level:'N5',scriptRows:{hiragana:['all'],katakana:['all']},recentWords});
+    assert.ok(!recentWords.includes(next.word));
+    assert.equal(/^[ァ-ヺー]+$/u.test(next.word),i%2===1);
+    recentWords.unshift(next.word);
+  }
+  await assert.rejects(client.generateDailyVocabulary({level:'N4',scriptRows:{hiragana:[],katakana:['all']},recentWords}),/NO_FRESH_DAILY_WORD/);
+});
+
+test('when Gemini repeats a word first, the next eligible candidate is used',async()=>{
+  const {createGeminiClient}=await import('./gemini-client.js');
+  const client=createGeminiClient({getApiKey:()=> 'fixture'});
+  client.ensureModelCatalog=async()=>[];
+  client._shortTaskModels=()=>['mock'];
+  client._callStructured=async()=>({text:JSON.stringify([
+    {word:'ﾊﾟﾝ',reading:'ﾊﾟﾝ',meaning:'麵包',level:'N5'},
+    {word:'バス',reading:'バス',meaning:'公車',level:'N5'}]),finishReason:'STOP'});
+  const result=await client.generateDailyVocabulary({level:'N5',scriptRows:{hiragana:[],katakana:['all']},recentWords:['パン']});
+  assert.deepEqual(result.map(w=>w.word),['バス']);
 });

@@ -1,39 +1,39 @@
-import {sampleWords, toggleRows, modeNames, openWeakReading, mountKanaReport, organizeWordActions, foldDriveConfig} from './practice-tools.js?v=V1_7_0';
-import { SIMILAR_KANA_GROUPS, SMALL_TSU, similarKanaPool, similarKanaQuestions } from './similar-kana.js?v=V1_7_0';
-import { cloudError, driveReadFetch, sessionValue, setSessionValue, verifyDriveReceipt } from './cloud-runtime.js?v=V1_7_0';
-import { ViewWorkManager, preserveSettingsView, readArray, createToastController } from './interaction-runtime.js?v=V1_7_0';
-import { createGeminiClient } from './gemini-client.js?v=V1_7_0';
-import { BackgroundJobs } from './background-jobs.js?v=V1_7_0';
-import { readingProgress, readingFeedback, firstAttemptSummary, setupPracticeViewport, applyColorTheme, themePickerMarkup, createModalFocusManager, mountSettingsGroups, enhanceKeyboardOptions, uiIcon } from './ui-runtime.js?v=V1_7_0';
-import { mountSettingsVault, applySettings } from './settings-vault.js?v=V1_7_0';
+import {sampleWords, toggleRows, modeNames, openWeakReading, mountKanaReport, organizeWordActions, foldDriveConfig} from './practice-tools.js?v=V1_7_1';
+import { SIMILAR_KANA_GROUPS, SMALL_TSU, similarKanaPool, similarKanaQuestions } from './similar-kana.js?v=V1_7_1';
+import { cloudError, driveReadFetch, sessionValue, setSessionValue, verifyDriveReceipt } from './cloud-runtime.js?v=V1_7_1';
+import { ViewWorkManager, preserveSettingsView, readArray, createToastController } from './interaction-runtime.js?v=V1_7_1';
+import { createGeminiClient } from './gemini-client.js?v=V1_7_1';
+import { BackgroundJobs } from './background-jobs.js?v=V1_7_1';
+import { readingProgress, readingFeedback, firstAttemptSummary, setupPracticeViewport, applyColorTheme, themePickerMarkup, createModalFocusManager, mountSettingsGroups, enhanceKeyboardOptions, uiIcon } from './ui-runtime.js?v=V1_7_1';
+import { mountSettingsVault, applySettings } from './settings-vault.js?v=V1_7_1';
 let settingsVaultBusy = false;
-import { syncLearningState, mergeLearningStates, mergeDeletedRecords, escapeDriveQuery } from './learning-sync.js?v=V1_7_0';
-import { canUpdateApp, isPracticeActive } from './practice-lifecycle.js?v=V1_7_0';
-import { mountStorageStatus } from './storage-status-ui.js?v=V1_7_0';
+import { syncLearningState, mergeLearningStates, mergeDeletedRecords, escapeDriveQuery } from './learning-sync.js?v=V1_7_1';
+import { canUpdateApp, isPracticeActive } from './practice-lifecycle.js?v=V1_7_1';
+import { mountStorageStatus } from './storage-status-ui.js?v=V1_7_1';
 let StorageUI = null;
-import { AppStorage } from './storage.js?v=V1_7_0';
-import { BackupSchema, mergePracticeHistory } from './backup-schema.js?v=V1_7_0';
-import { VersionManager } from './version-manager.js?v=V1_7_0';
-import { TrendChart } from './chart-renderer.js?v=V1_7_0';
-import { PUSH_CONFIG } from './push-config.js?v=V1_7_0';
-import { ReminderManager, reminderErrorMessage } from './reminder-manager.js?v=V1_7_0';
-import { StudyStreakManager, STUDY_ACTIVITY_TYPES, STUDY_DAYS_CSV_HEADER, mergeStudyDays, dateKeyFor } from './study-streak.js?v=V1_7_0';
-import { JAPANESE_DEFAULTS, KanaProgressManager, buildKanaProgress, mergeHandwritingHistory, normalizeJapaneseAnswer, normalizeJapaneseWord, resolveWritingLayout } from './japanese-learning.js?v=V1_7_0';
-import { BASIC_KANA, MIXED_KANA_COUNTS, buildMixedKanaPractice, mixedKanaPool, normalizeMixedPractice, KANA_REPEAT_OPTIONS, KANA_ROWS, kanaRowLabel, kanaRowGroupHeading, buildRepeatedKanaPractice, getKanaSet } from './kana-data.js?v=V1_7_0';
-import { HandwritingEngine } from './handwriting-engine.js?v=V1_7_0';
-import { DAILY_LEARNING_SOURCES, LEARNING_KANA_ROWS, dailyLearningSignature, normalizeDailyLearningPreferences, normalizeDailyVocabulary, parseDailyVocabularyResponse, parseGeneratedSentenceResponse, selectedLearningRowLabel, selectedLearningRows, selectedLearningPreferenceLabel, hiraganaToKatakana, splitTargetMatches, validateGeneratedSentence, validateStoredGeneratedSentence } from './daily-learning.js?v=V1_7_0';
-import { KANA_READING_ACCURACY_TARGET, KanaReadingProgressManager, checkKanaReadingAnswer } from './kana-reading.js?v=V1_7_0';
-import { makeSpellingPool, matchesSpelling, spellingCells, WordReadingProgressManager, WORD_READING_COUNTS, normalizeWordReadingPreferences, makeWordReadingPool, buildWordReadingQuestions, checkWordReadingAnswer } from './word-reading.js?v=V1_7_0';
+import { AppStorage } from './storage.js?v=V1_7_1';
+import { BackupSchema, mergePracticeHistory } from './backup-schema.js?v=V1_7_1';
+import { VersionManager } from './version-manager.js?v=V1_7_1';
+import { TrendChart } from './chart-renderer.js?v=V1_7_1';
+import { PUSH_CONFIG } from './push-config.js?v=V1_7_1';
+import { ReminderManager, reminderErrorMessage } from './reminder-manager.js?v=V1_7_1';
+import { StudyStreakManager, STUDY_ACTIVITY_TYPES, STUDY_DAYS_CSV_HEADER, mergeStudyDays, dateKeyFor } from './study-streak.js?v=V1_7_1';
+import { JAPANESE_DEFAULTS, KanaProgressManager, buildKanaProgress, mergeHandwritingHistory, normalizeJapaneseAnswer, normalizeJapaneseWord, resolveWritingLayout } from './japanese-learning.js?v=V1_7_1';
+import { BASIC_KANA, MIXED_KANA_COUNTS, buildMixedKanaPractice, mixedKanaPool, normalizeMixedPractice, KANA_REPEAT_OPTIONS, KANA_ROWS, kanaRowLabel, kanaRowGroupHeading, buildRepeatedKanaPractice, getKanaSet } from './kana-data.js?v=V1_7_1';
+import { HandwritingEngine } from './handwriting-engine.js?v=V1_7_1';
+import { DAILY_LEARNING_SOURCES, LEARNING_KANA_ROWS, dailyLearningSignature, normalizeDailyLearningPreferences, normalizeDailyVocabulary, parseDailyVocabularyResponse, parseGeneratedSentenceResponse, selectedLearningRowLabel, selectedLearningRows, selectedLearningPreferenceLabel, hiraganaToKatakana, splitTargetMatches, validateGeneratedSentence, validateStoredGeneratedSentence } from './daily-learning.js?v=V1_7_1';
+import { KANA_READING_ACCURACY_TARGET, KanaReadingProgressManager, checkKanaReadingAnswer } from './kana-reading.js?v=V1_7_1';
+import { makeSpellingPool, matchesSpelling, spellingCells, WordReadingProgressManager, WORD_READING_COUNTS, normalizeWordReadingPreferences, makeWordReadingPool, buildWordReadingQuestions, checkWordReadingAnswer } from './word-reading.js?v=V1_7_1';
 
 // ===========================
-// 日本語練習 PWA - app.js V1_7_0
-// V1.7.0：練習與統計介面、題庫和歷史紀錄效能
+// 日本語練習 PWA - app.js V1_7_1
+// V1.7.1：練習與統計介面、題庫和歷史紀錄效能
 // ===========================
 
 const ViewWork = new ViewWorkManager();
-const APP_VERSION = 'V1_7_0';
-const APP_DISPLAY_VERSION = 'V1.7.0';
-const APP_CACHE_VERSION = 'Japanese-PWA-V1_7_0';
+const APP_VERSION = 'V1_7_1';
+const APP_DISPLAY_VERSION = 'V1.7.1';
+const APP_CACHE_VERSION = 'Japanese-PWA-V1_7_1';
 const canActivateAppUpdate = () => canUpdateApp({
   document, router: Router, storage: AppStorage,
   cloudBusy: settingsVaultBusy || ViewWork.busy || BackgroundJobs.busy || !!GDrive._streakSyncPromise || !!GDrive._restoreInProgress || !!GDrive._uploadInProgress ||
@@ -44,7 +44,7 @@ const canActivateAppUpdate = () => canUpdateApp({
 const AppUpdater = new VersionManager({
   currentVersion: APP_VERSION,
   displayVersion: APP_DISPLAY_VERSION,
-  currentBuild: 2026121201,
+  currentBuild: 2026121301,
   cachePrefix: 'Japanese-PWA-',
   versionUrl: './version.json',
   storage: AppStorage,
@@ -928,6 +928,21 @@ const DB = {
     AppStorage.setItem('dailyLearningPreferencesV1', JSON.stringify({ source: normalized.source, rows: normalized.rows, scriptRows: normalized.scriptRows }));
     return normalized;
   },
+  getRecentDailyWords() {
+    let saved;
+    try { saved = JSON.parse(AppStorage.getItem('todayDailyVocabularyV1') || 'null'); } catch {}
+    const recent = new Set();
+    const add = value => {
+      if (typeof value === 'string' && value.trim()) recent.add(value.normalize('NFKC').trim());
+    };
+    add(saved?.words?.[0]?.word);
+    if (Array.isArray(saved?.recentWords)) saved.recentWords.slice(0, 30).forEach(add);
+    for (const entry of this.getSentenceLog()) {
+      if (recent.size >= 30) break;
+      if (entry?.source === 'daily-recommendation') add(entry.wordEn);
+    }
+    return [...recent].slice(0, 30);
+  },
   getTodayDailyVocabulary() {
     try {
       const saved = JSON.parse(AppStorage.getItem('todayDailyVocabularyV1') || 'null');
@@ -965,6 +980,7 @@ const DB = {
         scriptRows: preferences.scriptRows,
         limit: 1
       }),
+      recentWords: [...new Set([words[0]?.word, ...this.getRecentDailyWords()].filter(Boolean))].slice(0, 30),
       generatedAt: new Date().toISOString()
     };
     AppStorage.setItem('todayDailyVocabularyV1', JSON.stringify(data));
@@ -1112,6 +1128,11 @@ const DB = {
   saveTodaySentence(data) { AppStorage.setItem('todaySentence', JSON.stringify({ ...data, date: data?.date || todayStr() })); },
   // AI-generated sentence log
   getSentenceLog() { return readArray(AppStorage, 'sentenceLog'); },
+  dailySentenceKey(entry) {
+    if (entry?.source !== 'daily-recommendation' || !entry.date || !entry.wordEn || !entry.en) return '';
+    const normalize = text => String(text).normalize('NFKC').replace(/\s+/gu, '');
+    return JSON.stringify([String(entry.date).replaceAll('/', '-'), normalize(entry.wordEn), normalize(entry.en)]);
+  },
   saveSentenceToLog(entry) {
     const log = this.getSentenceLog();
     const now = new Date();
@@ -1120,8 +1141,9 @@ const DB = {
       id: entry?.id || entry?.generationId || `${now.getTime()}-${Math.random().toString(36).slice(2, 10)}`,
       generatedAt: entry?.generatedAt || now.toISOString()
     };
-    // Only an identical record id is idempotent. Different examples generated
-    // on the same day — including repeated words — remain separate records.
+    const key = this.dailySentenceKey(record);
+    const existing = key && log.find(item => this.dailySentenceKey(item) === key);
+    if (existing) return existing;
     const duplicateIndex = log.findIndex(item => item?.id && item.id === record.id);
     if (duplicateIndex >= 0) log.splice(duplicateIndex, 1);
     log.unshift(record);
@@ -1250,12 +1272,11 @@ const DB = {
       entry?.validationStatus !== 'invalid' && entry?.source !== 'daily-recommendation-invalid' && validateStoredGeneratedSentence(entry).ok
     );
     const imported = this.getImportedSentences();
-    // Merge only exact record identities. Same-day examples for the same word
-    // are independent learning records and must all be visible.
+    // Older backups may contain multiple IDs for the same daily sentence.
     const seen = new Set();
     const result = [];
     [...ai, ...imported].forEach(e => {
-      const k = e.id || [e.date, e.wordEn, e.en, e.reading, e.zh, e.source].join('|');
+      const k = this.dailySentenceKey(e) || e.id || [e.date, e.wordEn, e.en, e.reading, e.zh, e.source].join('|');
       if (!seen.has(k)) { seen.add(k); result.push(e); }
     });
     // Sort newest first within the same date as well.
@@ -2737,7 +2758,7 @@ Views.home = {
     container.innerHTML = `
       <div class="home-dashboard">
         <header class="home-brand">
-          <div class="home-brand-name"><img src="icon-192.png?v=V1_7_0" width="40" height="40" alt=""><h1>日文練習</h1></div>
+          <div class="home-brand-name"><img src="icon-192.png?v=V1_7_1" width="40" height="40" alt=""><h1>日文練習</h1></div>
           <button type="button" class="home-account" data-nav="settings" aria-label="開啟帳號與設定">${uiIcon('settings')}<small>${APP_DISPLAY_VERSION}</small></button>
         </header>
         <section class="study-streak-card" aria-labelledby="study-streak-title">
@@ -2847,7 +2868,7 @@ Views.home = {
     heroContent.innerHTML = '<div class="hero-loading"><div class="loading-dots"><span></span><span></span><span></span></div><span>正在產生今日推薦單字…</span></div>';
     const promise = (async () => {
       try {
-        const words = await Gemini.generateDailyVocabulary(preferences);
+        const words = await Gemini.generateDailyVocabulary({ ...preferences, recentWords: DB.getRecentDailyWords() });
         if (!words.length) throw new Error('PARSE_ERROR');
         const currentPreferences = DB.getDailyLearningPreferences();
         const currentKey = dailyLearningSignature({ date: todayStr(), ...currentPreferences });
@@ -2864,6 +2885,7 @@ Views.home = {
         if (latest) {
           if (document.getElementById('hero-content')) this.displayDailyVocabulary(latest);
           void this.ensureDailyVocabularySentence(latest);
+          if (forceNew) showToast(Gemini.describeError(error, '更換推薦詞'));
           return latest;
         }
         heroContent = document.getElementById('hero-content');

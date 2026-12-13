@@ -1,5 +1,5 @@
-import { DAILY_LEARNING_SOURCES, normalizeDailyLearningPreferences, parseDailyVocabularyResponse, parseGeneratedSentenceResponse, selectedLearningRows, hiraganaToKatakana, validateGeneratedSentence } from './daily-learning.js?v=V1_7_0';
-import { normalizeJapaneseAnswer } from './japanese-learning.js?v=V1_7_0';
+import { DAILY_LEARNING_SOURCES, selectLocalDailyWord, normalizeDailyLearningPreferences, parseDailyVocabularyResponse, parseGeneratedSentenceResponse, selectedLearningRows, hiraganaToKatakana, validateGeneratedSentence } from './daily-learning.js?v=V1_7_1';
+import { normalizeJapaneseAnswer } from './japanese-learning.js?v=V1_7_1';
 export function createGeminiClient(DB) {
 return {
   _modelCatalog: null,
@@ -175,6 +175,7 @@ return {
     const message = String(error?.message || 'API_ERROR');
     if (message === 'OPERATION_CANCELLED') return '已取消；輸入內容仍保留。';
     if (message === 'DAILY_VOCABULARY_OUT_OF_SCOPE') return '未取得符合所選假名與行別的推薦詞，已攔截不符的內容。請重新產生，或調整選擇的行別。';
+    if (message === 'NO_FRESH_DAILY_WORD') return '這次沒有找到符合範圍的新詞。請重新抽選或增加假名行別。';
     if (message === 'NO_LEARNING_ROWS') return '請先在每日推薦學習設定，至少選擇一個平假名或片假名的行。';
     if (message === 'NO_API_KEY') return '尚未設定 Gemini API Key。';
     if (message === 'API_KEY_CHANGED') return '生成期間 API Key 已變更，請使用目前設定重新生成。';
@@ -502,13 +503,18 @@ Rules:
     throw lastErr || new Error('SENTENCE_GENERATION_FAILED');
   },
 
-  async generateDailyVocabulary({ level, rows, scriptRows, count = 1 }) {
+  async generateDailyVocabulary({ level, rows, scriptRows, count = 1, recentWords = [] }) {
     const apiKey = DB.getApiKey();
     if (!apiKey) throw new Error('NO_API_KEY');
     const normalized = normalizeDailyLearningPreferences({ source: DAILY_LEARNING_SOURCES.LEVEL, level, rows, scriptRows });
     const enabledScripts = ['hiragana', 'katakana'].filter(script => normalized.scriptRows[script].length);
     if (!enabledScripts.length) throw new Error('NO_LEARNING_ROWS');
-    const script = enabledScripts[Math.floor(Math.random() * enabledScripts.length)];
+    const excluded = new Set(recentWords.map(word => normalizeJapaneseAnswer(word, { kanaOnly: true })));
+    const previousScript = /^[ァ-ヺー・]+$/u.test(recentWords[0]) ? 'katakana' : 'hiragana';
+    const script = recentWords.length && enabledScripts.length === 2
+      ? enabledScripts.find(item => item !== previousScript)
+      : enabledScripts[Math.floor(Math.random() * enabledScripts.length)];
+    const candidateCount = recentWords.length ? Math.max(count, 5) : count;
     const taskRows = normalized.scriptRows[script];
     const taskScriptRows = { hiragana: [], katakana: [], [script]: taskRows };
     await this.ensureModelCatalog();
@@ -520,11 +526,12 @@ Rules:
 Target level: JLPT ${normalized.level}
 Vocabulary script: ${script}. Use natural words normally written in this script (kanji words with hiragana readings are allowed only in hiragana mode). Do not mechanically transliterate kanji/hiragana vocabulary into katakana.
 Allowed kana rows for the ENTIRE reading: ${script === 'katakana' ? hiraganaToKatakana(rowDescription) : rowDescription}
-Number of words: ${count}
+Number of candidates: up to ${candidateCount}
+Exclude these recently recommended words, including alternate kana spellings: ${JSON.stringify(recentWords)}
 
-Choose ${count} useful, non-duplicate Japanese words commonly taught around JLPT ${normalized.level}. EVERY pronounced kana in the full reading MUST belong to one of the allowed rows, not only the first kana. A reading containing even one kana from an unselected row is invalid. Voiced が/ざ/だ/ば rows and semi-voiced ぱ row are independent from か/さ/た/は: selecting an unvoiced row never permits its voiced variants. Small っ and the long-vowel mark ー are neutral modifiers; other small kana belong to their corresponding row. For example, たべる is invalid when ら行 is not selected because る belongs to ら行. When several rows are selected, distribute the words across them as evenly as practical. Avoid names, brands, obsolete words, particles by themselves, and words substantially outside the target level.
+Choose up to ${candidateCount} useful, non-duplicate Japanese words commonly taught around JLPT ${normalized.level}. EVERY pronounced kana in the full reading MUST belong to one of the allowed rows, not only the first kana. A reading containing even one kana from an unselected row is invalid. Voiced が/ざ/だ/ば rows and semi-voiced ぱ row are independent from か/さ/た/は: selecting an unvoiced row never permits its voiced variants. Small っ and the long-vowel mark ー are neutral modifiers; other small kana belong to their corresponding row. For example, たべる is invalid when ら行 is not selected because る belongs to ら行. When several rows are selected, distribute the words across them as evenly as practical. Avoid names, brands, obsolete words, particles by themselves, and words substantially outside the target level.
 
-Return ONLY a JSON array with exactly ${count} objects and no markdown:
+Return ONLY a JSON array with up to ${candidateCount} objects and no markdown:
 Use fields word, reading, romaji, partOfSpeech, meaning, level. Do not invent words when this narrow selection has no suitable vocabulary.
 
 Requirements:
@@ -537,8 +544,8 @@ Requirements:
 - level: exactly ${normalized.level}`;
     const responseSchema = {
       type: 'ARRAY',
-      minItems: count,
-      maxItems: count,
+      minItems: 0,
+      maxItems: candidateCount,
       items: {
         type: 'OBJECT',
         properties: {
@@ -571,8 +578,13 @@ Requirements:
           lastError = this._tagError(new Error(`MODEL_${response.finishReason}`), { model, fallback: true });
           continue;
         }
-        const parsed = parseDailyVocabularyResponse(response.text, { level: normalized.level, rows: taskRows, scriptRows: taskScriptRows, limit: count });
-        if (parsed.length === count) return parsed;
+        const parsed = parseDailyVocabularyResponse(response.text, { level: normalized.level, rows: taskRows, scriptRows: taskScriptRows, limit: candidateCount })
+          .filter(item => item.level === normalized.level && !excluded.has(normalizeJapaneseAnswer(item.word, { kanaOnly: true })));
+        if (parsed.length >= count) return parsed.slice(0, count);
+        if (recentWords.length && count === 1) {
+          const local = selectLocalDailyWord(normalized, recentWords, script);
+          if (local) return [local];
+        }
         for (const word of parsed) {
           if (!best.some(item => item.word === word.word && item.reading === word.reading)) best.push(word);
           if (best.length === count) return best;
@@ -584,6 +596,7 @@ Requirements:
         throw error;
       }
     }
+    if (recentWords.length && lastError?.message === 'DAILY_VOCABULARY_OUT_OF_SCOPE') throw new Error('NO_FRESH_DAILY_WORD');
     throw lastError || new Error('AI_OUTPUT_INVALID');
   },
 

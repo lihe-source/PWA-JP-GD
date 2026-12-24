@@ -4611,7 +4611,7 @@ body { background: var(--bg); }
 }
 .study-streak-card::after {
   display: block; z-index: -1; inset: 0 0 auto auto; width: 112px; height: 112px;
-  border-radius: 0; background: url('icon-192.png?v=V1_7_1') center / cover;
+  border-radius: 0; background: url('icon-192.png?v=V1_8_0') center / cover;
   mask-image: radial-gradient(ellipse closest-side,#000 75%,transparent 100%);
   mix-blend-mode: lighten;
 }
@@ -5031,4 +5031,85 @@ body { background: var(--bg); }
  .home-dashboard .study-streak-card::after {width:65px;height:65px}
  .home-dashboard .study-streak-card h2 {margin-bottom:4px}
  .today-score {font-variant-numeric:tabular-nums}
+}
+
+/* Daily dashboard. Let the chosen theme supply the ink, paper and highlight colours. */
+.home-dashboard .study-streak-card {
+  color: var(--text);
+  border: 1px solid var(--border);
+  background: linear-gradient(148deg, var(--primary-faint), var(--card-bg) 55%);
+}
+.home-dashboard .study-streak-card::after { display: none; }
+.week-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.home-dashboard .week-heading h2 { margin: 0 0 4px; }
+.home-dashboard .week-dateline { color: var(--text-muted); font-weight: 600; letter-spacing: normal; }
+.home-dashboard .study-streak-today, .home-dashboard .today-score,
+.home-dashboard .journal-metrics span, .home-dashboard .journal-metrics small { color: var(--text-muted); }
+.home-dashboard .study-streak-today.is-complete { color: var(--primary); }
+.home-dashboard .journal-metrics strong { color: var(--primary-dark); font: 700 28px/1.24 system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.home-dashboard .journal-metrics > div + div, .home-dashboard .study-week { border-color: var(--border); }
+.home-dashboard .study-week-day, .home-dashboard .study-week-day b { color: var(--text-muted); }
+.home-dashboard .study-week-day[aria-current="date"] > span { color: var(--primary); }
+.home-dashboard .study-week-day[aria-current="date"] b { outline-color: var(--primary); }
+.home-dashboard .study-week-day.is-done b { background: var(--primary-dark); color: #fff; }
+.home-dashboard .journal-start { background: var(--primary-dark); color: #fff; border-radius: 10px; }
+.home-dashboard .hero-label {
+  display: grid;
+  justify-content: start;
+  align-content: center;
+  gap: 2px;
+  min-height: 45px;
+  padding-right: 48px;
+}
+.home-dashboard .hero-learning-context { margin: 0; max-width: none; font-size: 13px; line-height: 1.45; }
+.home-dashboard .hero-idle { color: var(--text-muted); line-height: 1.5; }
+#home-sentence-history { scroll-margin-top: 64px; padding-block: 5px; }
+#home-sentence-history summary {
+  display: flex;
+  align-items: center;
+  padding: 4px 0;
+  color: var(--text);
+  cursor: pointer;
+  list-style: none;
+}
+#home-sentence-history summary::-webkit-details-marker { display: none; }
+#home-sentence-history summary::after {
+  content: '';
+  width: 8px; height: 8px;
+  border: solid currentColor; border-width: 0 2px 2px 0;
+  margin-inline: auto 4px;
+  transform: rotate(45deg);
+}
+#home-sentence-history[open] summary::after { transform: rotate(225deg); }
+#home-sentence-history .sentence-log-scroll { max-height: none; overflow: visible; }
+#home-sentence-history .log-entry-card { box-shadow: none; border-left: 2px solid var(--primary-light); }
+#home-sentence-history .list-pagination { margin-block: 10px; }
+.model-source { color: var(--text-muted); margin: 6px 0 10px; }
+.model-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.model-actions button { width: 100%; margin: 0; padding-inline: 6px; }
+#gemini-model-select { min-width: 0; max-width: 100%; text-overflow: ellipsis; }
+.model-actions ~ .gemini-test-status { overflow-wrap: anywhere; }
+.kana-setup-compact .kana-setup-mark, .practice-compact-card .practice-compact-mark {
+  background: var(--primary-faint); color: var(--primary-dark); border-radius: 12px;
+}
+.kana-setup-compact .kana-summary-strip, .practice-compact-card .practice-summary-strip {
+  padding-block: 5px; border-radius: 10px; background: var(--panel-tint); gap: 0;
+}
+.kana-setup-compact .kana-summary-strip > div, .practice-compact-card .practice-summary-strip > div {
+  padding-inline: 3px; border: 0; border-radius: 0; background: transparent;
+}
+.kana-setup-compact .kana-summary-strip > div + div, .practice-compact-card .practice-summary-strip > div + div {
+  border-inline-start: 1px solid var(--border);
+}
+@media (min-width: 760px) {
+  .home-dashboard .home-menu-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  #home-sentence-history .log-entry-card { max-width: 72ch; margin-inline: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-dashboard *, .model-actions button { scroll-behavior: auto; transition-duration: 0s; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-refresh-btn[aria-busy="true"] svg { animation: recommendation-refresh 1.1s linear infinite; }
+  @keyframes recommendation-refresh { to { transform: rotate(360deg); } }
 }

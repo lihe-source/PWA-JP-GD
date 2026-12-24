@@ -1,5 +1,5 @@
-import { BackupSchema } from './backup-schema.js?v=V1_7_1';
-import { BackgroundJobs } from './background-jobs.js?v=V1_7_1';
+import { BackupSchema } from './backup-schema.js?v=V1_8_0';
+import { BackgroundJobs } from './background-jobs.js?v=V1_8_0';
 export function mountStorageStatus({ storage, cloudState, exportPayload, restorePayload, onSafe }) {
   const banner = document.getElementById('storage-warning');
   const render = () => {

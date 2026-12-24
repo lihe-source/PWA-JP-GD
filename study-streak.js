@@ -166,61 +166,57 @@ function computeStudyStreakFromNormalized(normalized, { now = new Date(), timeZo
   };
 }
 
-function migrationEvent(type, date, suffix = '', timeZone = getCurrentTimeZone()) {
-  const normalizedDate = dateKeyFor(date, timeZone);
-  if (!normalizedDate) return null;
-  const actualTime = normalizeDateString(date) ? '' : validIso(date);
-  const stamp = actualTime || `${normalizedDate}T12:00:00.000Z`;
-  return {
-    date: normalizedDate,
-    timezone: timeZone,
-    activities: [type],
-    eventIds: [`legacy:${type}:${normalizedDate}${suffix ? `:${suffix}` : ''}`],
-    sessionCount: 1,
-    firstActivityAt: stamp,
-    lastActivityAt: stamp
-  };
-}
-
 export function deriveStudyDays({ history = [], readingQuizHistory = [], essayHistory = [], aiAskHistory = [], handwritingHistory = [], kanaReadingHistory = [], wordReadingHistory = [] } = {}, { timeZone = getCurrentTimeZone() } = {}) {
-  const derived = [];
+  const byDate = new Map();
+  // Accumulate once per calendar day. Imports can contain multiple copies of the same event.
+  const addEvent = (type, value, suffix) => {
+    const date = dateKeyFor(value, timeZone);
+    if (!date) return;
+    const stamp = (!normalizeDateString(value) && validIso(value)) || `${date}T12:00:00.000Z`;
+    let day = byDate.get(date);
+    if (!day) {
+      day = { date, timezone: timeZone, activities: new Set(), eventIds: new Set(), firstActivityAt: stamp, lastActivityAt: stamp };
+      byDate.set(date, day);
+    }
+    day.activities.add(type);
+    day.eventIds.add(`legacy:${type}:${date}${suffix ? ':' + suffix : ''}`.trim());
+    if (stamp < day.firstActivityAt) day.firstActivityAt = stamp;
+    if (stamp > day.lastActivityAt) day.lastActivityAt = stamp;
+  };
   safeArray(history).forEach((entry, index) => {
-    const day = migrationEvent(STUDY_ACTIVITY_TYPES.WORD_QUIZ, entry?.date, String(entry?.id || index), timeZone);
-    if (day && Number(entry?.total || 0) > 0) derived.push(day);
+    if (!(Number(entry?.total || 0) > 0)) return;
+    addEvent(STUDY_ACTIVITY_TYPES.WORD_QUIZ, entry?.date, String(entry?.id || index));
   });
   safeArray(readingQuizHistory).forEach((group, groupIndex) => {
     safeArray(group?.sessions).forEach((session, index) => {
-      const day = migrationEvent(STUDY_ACTIVITY_TYPES.READING_QUIZ, group?.date || session?.ts, String(session?.id || session?.ts || `${groupIndex}-${index}`), timeZone);
-      if (day) derived.push(day);
+      addEvent(STUDY_ACTIVITY_TYPES.READING_QUIZ, group?.date || session?.ts, String(session?.id || session?.ts || `${groupIndex}-${index}`));
     });
   });
   safeArray(essayHistory).forEach((group, groupIndex) => {
     safeArray(group?.sessions).forEach((session, index) => {
-      const day = migrationEvent(STUDY_ACTIVITY_TYPES.ESSAY_REVIEW, group?.date || session?.ts, String(session?.id || session?.ts || `${groupIndex}-${index}`), timeZone);
-      if (day) derived.push(day);
+      addEvent(STUDY_ACTIVITY_TYPES.ESSAY_REVIEW, group?.date || session?.ts, String(session?.id || session?.ts || `${groupIndex}-${index}`));
     });
   });
   safeArray(aiAskHistory).forEach((entry, index) => {
     const suffix = `${entry?.id || 'entry'}-${entry?.ts || index}`;
-    const day = migrationEvent(STUDY_ACTIVITY_TYPES.AI_ASK, entry?.ts || entry?.date, suffix, timeZone);
-    if (day) derived.push(day);
+    addEvent(STUDY_ACTIVITY_TYPES.AI_ASK, entry?.ts || entry?.date, suffix);
   });
   safeArray(handwritingHistory).forEach((entry, index) => {
     const suffix = `${entry?.id || 'kana'}-${entry?.ts || index}`;
-    const day = migrationEvent(STUDY_ACTIVITY_TYPES.KANA_HANDWRITING, entry?.ts || entry?.date, suffix, timeZone);
-    if (day) derived.push(day);
+    addEvent(STUDY_ACTIVITY_TYPES.KANA_HANDWRITING, entry?.ts || entry?.date, suffix);
   });
   safeArray(kanaReadingHistory).forEach((entry, index) => {
     const suffix = `${entry?.id || 'kana-reading'}-${entry?.ts || index}`;
-    const day = migrationEvent(STUDY_ACTIVITY_TYPES.KANA_READING, entry?.ts || entry?.date, suffix, timeZone);
-    if (day) derived.push(day);
+    addEvent(STUDY_ACTIVITY_TYPES.KANA_READING, entry?.ts || entry?.date, suffix);
   });
   safeArray(wordReadingHistory).forEach((entry, index) => {
     const suffix = `${entry?.id || 'word-reading'}-${entry?.ts || index}`;
-    const day = migrationEvent(STUDY_ACTIVITY_TYPES.WORD_READING, entry?.ts || entry?.date, suffix, timeZone);
-    if (day) derived.push(day);
+    addEvent(STUDY_ACTIVITY_TYPES.WORD_READING, entry?.ts || entry?.date, suffix);
   });
-  return mergeStudyDays(derived);
+  return [...byDate.values()].map(day => ({
+    ...day, activities: [...day.activities].sort(), eventIds: [...day.eventIds].sort(),
+    sessionCount: day.eventIds.size
+  })).sort((a, b) => a.date.localeCompare(b.date));
 }
 
 function csvCell(value) {

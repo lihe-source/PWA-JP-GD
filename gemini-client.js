@@ -1,5 +1,5 @@
-import { DAILY_LEARNING_SOURCES, selectLocalDailyWord, normalizeDailyLearningPreferences, parseDailyVocabularyResponse, parseGeneratedSentenceResponse, selectedLearningRows, hiraganaToKatakana, validateGeneratedSentence } from './daily-learning.js?v=V1_7_1';
-import { normalizeJapaneseAnswer } from './japanese-learning.js?v=V1_7_1';
+import { DAILY_LEARNING_SOURCES, selectLocalDailyWord, normalizeDailyLearningPreferences, parseDailyVocabularyResponse, parseGeneratedSentenceResponse, selectedLearningRows, hiraganaToKatakana, validateGeneratedSentence } from './daily-learning.js?v=V1_8_0';
+import { normalizeJapaneseAnswer } from './japanese-learning.js?v=V1_8_0';
 export function createGeminiClient(DB) {
 return {
   _modelCatalog: null,
@@ -14,37 +14,39 @@ return {
     this._catalogError = null;
   },
   async ensureModelCatalog() {
-    try { return await this.discoverModels(); }
+    try {
+      const models = await this.discoverModels();
+      if (!models.length) throw new Error('NO_GENERATION_MODELS');
+      return models;
+    }
     catch (error) {
       this._catalogError = error;
       // List metadata can be unavailable even when generateContent is permitted.
       // Still test the explicitly selected endpoint, but never hide key/permission failures.
-      if ([401, 403].includes(Number(error?.status)) || error?.message === 'API_KEY_CHANGED') throw error;
+      if ([400, 401, 403].includes(Number(error?.status)) || ['API_KEY_CHANGED', 'NO_API_KEY', 'NO_GENERATION_MODELS'].includes(error?.message)) throw error;
       return this.AVAILABLE_MODELS;
     }
   },
-  // All selectable models (display name -> API id)
+  // Official text-model snapshot, 2026-12-23. A successful models.list supersedes this list.
   AVAILABLE_MODELS: [
-    { label: 'Gemini 3.8 Flash',      id: 'gemini-3.8-flash',      tag: '推薦・最新穩定', tier: 'stable' },
-    { label: 'Gemini 3.7 Flash',      id: 'gemini-3.7-flash',      tag: '穩定', tier: 'stable' },
-    { label: 'Gemini 3.6 Flash',      id: 'gemini-3.6-flash',      tag: '穩定', tier: 'stable' },
-    { label: 'Gemini 3.5 Flash',      id: 'gemini-3.5-flash',      tag: '穩定', tier: 'stable' },
-    { label: 'Gemini 3.5 Flash-Lite', id: 'gemini-3.5-flash-lite', tag: '快速・穩定', tier: 'stable' },
-    { label: 'Gemini 3.1 Flash-Lite', id: 'gemini-3.1-flash-lite', tag: '快速・穩定', tier: 'stable' },
-    { label: 'Gemini 2.5 Flash',      id: 'gemini-2.5-flash',      tag: '相容備援', tier: 'stable' },
-    { label: 'Gemini 2.5 Flash-Lite', id: 'gemini-2.5-flash-lite', tag: '省配額・相容備援', tier: 'stable' },
-    { label: 'Gemini 2.5 Pro',        id: 'gemini-2.5-pro',        tag: '高階・相容備援', tier: 'stable' },
-    { label: 'Gemini 3.1 Pro Preview', id: 'gemini-3.1-pro-preview', tag: '預覽', tier: 'preview' },
-    { label: 'Gemini 3 Flash Preview', id: 'gemini-3-flash-preview', tag: '預覽', tier: 'preview' },
+    { id: 'gemini-helium', label: 'Gemini Helium', tag: '日常練習', tier: 'stable', fallback: true },
+    { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash-Lite', tag: '輕量', tier: 'stable', fallback: true },
+    { id: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash', tag: 'Flash', tier: 'stable', fallback: true },
+    { id: 'gemini-4-hydrogen', label: 'Gemini Hydrogen', tag: '通用', tier: 'stable', fallback: true },
+    { id: 'gemini-4-neon', label: 'Gemini Neon', tag: '進階推理', tier: 'stable' },
+    { id: 'gemini-4-carbon', label: 'Gemini Carbon', tag: '深度推理', tier: 'stable' }
   ],
 
-  async discoverModels() {
+  async discoverModels({ force = false } = {}) {
     const apiKey = DB.getApiKey();
     if (!apiKey) throw new Error('NO_API_KEY');
+    if (!force && this._catalogKey === apiKey && Date.now() < this._modelCatalog?.expiresAt) {
+      return this._modelCatalog.models;
+    }
     // Keep only a one-way fingerprint and public model metadata in the cache.
     const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(apiKey));
     const fingerprint = [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, '0')).join('');
-    if (this._modelCatalog?.fingerprint === fingerprint && Date.now() < this._modelCatalog.expiresAt) {
+    if (!force && this._modelCatalog?.fingerprint === fingerprint && Date.now() < this._modelCatalog.expiresAt) {
       return this._modelCatalog.models;
     }
     if (this._modelCatalogPromise?.fingerprint === fingerprint) return this._modelCatalogPromise.promise;
@@ -52,9 +54,10 @@ return {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 12000);
       try {
-        const models = [];
+        const modelById = new Map();
+        const seenTokens = new Set();
         let pageToken = '';
-        for (let page = 0; page < 5; page++) {
+        do {
           const params = new URLSearchParams({ pageSize: '1000' });
           if (pageToken) params.set('pageToken', pageToken);
           const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?${params}`, {
@@ -70,14 +73,16 @@ return {
             const id = String(model.name || '').replace(/^models\//, '');
             if (!/^gemini-[a-z0-9.-]+$/i.test(id)) continue;
             // generateContent also serves image/audio endpoints. Only offer text-learning models.
-            if (/image|tts|audio|live|transcribe|translate|omni|robot|embedding/i.test(id)) continue;
-            models.push({ id, label: model.displayName || id, tier: /preview|experimental|exp(?:-|$)/i.test(id) ? 'preview' : 'stable' });
+            if (/image|tts|audio|live|translat|transcri|omni|robot|embedding|computer-use|deep-research|music|video-generation|diffusion/i.test(id)) continue;
+            const outputs = model.supportedOutputModalities || model.outputModalities;
+            if (Array.isArray(outputs) && outputs.length && !outputs.includes('TEXT')) continue;
+            modelById.set(id, { id, label: model.displayName || id, tier: /preview|experimental|exp(?:-|$)/i.test(id) ? 'preview' : 'stable' });
           }
           pageToken = String(data.nextPageToken || '');
-          if (!pageToken) break;
-          if (page === 4) throw new Error('MODEL_LIST_INCOMPLETE');
-        }
-        if (!models.length) throw new Error('NO_GENERATION_MODELS');
+          if (pageToken && seenTokens.has(pageToken)) throw new Error('MODEL_LIST_INCOMPLETE');
+          seenTokens.add(pageToken);
+        } while (pageToken);
+        const models = [...modelById.values()];
         if (DB.getApiKey() !== apiKey) throw new Error('API_KEY_CHANGED');
         const preferred = new Map(this.AVAILABLE_MODELS.map((model, index) => [model.id, index]));
         models.sort((a, b) => (preferred.get(a.id) ?? 100) - (preferred.get(b.id) ?? 100) || a.id.localeCompare(b.id));
@@ -92,24 +97,22 @@ return {
     finally { if (this._modelCatalogPromise?.promise === promise) this._modelCatalogPromise = null; }
   },
 
-  // Production fallback stays on stable endpoints. Preview models are tried only when explicitly selected.
   _getModelList() {
     const selected = DB.getModel();
-    const currentCatalog = this._modelCatalog && this._catalogKey === DB.getApiKey() && Date.now() < this._modelCatalog.expiresAt;
-    const catalog = currentCatalog ? this._modelCatalog.models : this.AVAILABLE_MODELS;
-    const selectedMeta = catalog.find(m => m.id === selected);
-    const stableIds = catalog.filter(m => m.tier === 'stable').map(m => m.id);
-    const previewIds = selectedMeta?.tier === 'preview'
-      ? catalog.filter(m => m.tier === 'preview').map(m => m.id)
-      : [];
-    return [...new Set([selectedMeta || !currentCatalog ? selected : '', ...stableIds, ...previewIds])].filter(Boolean);
+    const verified = this._catalogKey === DB.getApiKey() && Date.now() < this._modelCatalog?.expiresAt;
+    const catalog = verified ? this._modelCatalog.models : this.AVAILABLE_MODELS;
+    const available = new Set(catalog.map(model => model.id));
+    const fallback = this.AVAILABLE_MODELS.filter(model => model.fallback && available.has(model.id));
+    const ids = [];
+    if (selected && (!verified || available.has(selected))) ids.push(selected);
+    for (const model of fallback) {
+      if (model.id !== selected) ids.push(model.id);
+    }
+    if (!ids.length) throw new Error(available.size ? 'MODEL_SELECTION_REQUIRED' : 'NO_GENERATION_MODELS');
+    return ids;
   },
 
-  _shortTaskModels() {
-    const list = this._getModelList();
-    const compatible = list.find(id => /^gemini-2\.5-flash$/.test(id));
-    return [...new Set([list[0], list.find(id => id !== list[0] && id !== compatible), compatible])].filter(Boolean);
-  },
+  _shortTaskModels() { return this._getModelList().slice(0, 3); },
 
   _taskBudget(options = {}, duration = 90000) {
     return { deadline: Date.now() + duration, requests: 0, maxRequests: 3, signal: options.signal, onProgress: options.onProgress };
@@ -179,7 +182,10 @@ return {
     if (message === 'NO_LEARNING_ROWS') return '請先在每日推薦學習設定，至少選擇一個平假名或片假名的行。';
     if (message === 'NO_API_KEY') return '尚未設定 Gemini API Key。';
     if (message === 'API_KEY_CHANGED') return '生成期間 API Key 已變更，請使用目前設定重新生成。';
-    if (/MODEL_LIST|NO_GENERATION_MODELS/.test(message)) return '暫時無法取得可用的文字模型，請稍後重新查詢。';
+    if (message === 'MODEL_SELECTION_REQUIRED') return '目前選用的模型不在此金鑰清單，請在設定中選擇其他模型。';
+    if (message === 'NO_GENERATION_MODELS') return '此金鑰的清單中沒有支援本程式的文字模型。';
+    if (message === 'MODEL_LIST_FAILED' && [400, 401, 403].includes(status)) return 'Google 拒絕此金鑰的模型查詢，請檢查金鑰及專案權限。';
+    if (/MODEL_LIST/.test(message)) return '暫時無法取得可用的文字模型，請稍後重新查詢。';
     if (message === 'NETWORK_ERROR') return '瀏覽器無法連上 Gemini API；這不代表裝置斷網，可能是瀏覽器連線、內容阻擋或暫時性服務問題。';
     if (message === 'API_TIMEOUT') return `Gemini 回應逾時${model}，系統已停止等待，請稍後重試。`;
     if (status === 401 || status === 403 || /API_KEY_INVALID|permission denied|api key/i.test(message)) {
@@ -209,12 +215,16 @@ return {
   },
 
   async _callStructured(model, { prompt, responseSchema, maxOutputTokens }, apiKey, retryTransient = true, budget = null) {
+    const thinkingLevel = {
+      'gemini-helium': 'MINIMAL', 'gemini-4-neon': 'LOW', 'gemini-4-carbon': 'LOW'
+    }[model];
     const structuredBody = JSON.stringify({
       contents: [{ parts: [{ text: prompt }] }],
       generationConfig: {
         maxOutputTokens,
         responseMimeType: 'application/json',
-        responseSchema
+        responseSchema,
+        ...(thinkingLevel ? { thinkingConfig: { thinkingLevel } } : {})
       }
     });
     try {
@@ -264,7 +274,7 @@ return {
         const err = this._tagError(new Error(errMsg), { status: res.status, apiStatus, model });
         const apiKeyProblem = lower.includes('api key') || lower.includes('apikey') || lower.includes('permission denied') || lower.includes('authentication');
         const modelProblem = lower.includes('model') || lower.includes('not found') || lower.includes('not supported') || lower.includes('deprecated') || lower.includes('quota') || lower.includes('rate limit') || lower.includes('unavailable') || this._isSchemaCompatibilityError(err);
-        if (retryTransient && !apiKeyProblem && attempt < 2 && [408, 429, 500, 502, 503, 504].includes(res.status)) {
+        if (retryTransient && !apiKeyProblem && attempt < 2 && [408, 500, 502, 503, 504].includes(res.status)) {
           const delay = Math.min(700 * (2 ** attempt) + Math.floor(Math.random() * 250), 2500);
           if (budget && (budget.requests >= budget.maxRequests || Date.now() + delay >= budget.deadline)) throw err;
           await new Promise(resolve => setTimeout(resolve, delay));
@@ -417,7 +427,7 @@ Rules:
     throw lastErr || new Error('API_ERROR');
   },
 
-  async generateSentence(word) {
+  async generateSentence(word, { onlyModel } = {}) {
     const apiKey = DB.getApiKey();
     if (!apiKey) throw new Error('NO_API_KEY');
     await this.ensureModelCatalog();
@@ -442,7 +452,9 @@ Rules:
       propertyOrdering: ['ja', 'kana', 'zh']
     };
     let lastErr = null;
-    const models = this._shortTaskModels();
+    const available = this._shortTaskModels();
+    if (onlyModel && available[0] !== onlyModel) throw new Error('MODEL_SELECTION_REQUIRED');
+    const models = onlyModel ? [onlyModel] : available;
     const budget = this._shortTaskBudget();
     for (let attempt = 0; attempt < models.length; attempt++) {
       const model = models[attempt];
@@ -486,6 +498,7 @@ Rules:
             generation: {
               contract: 2,
               model,
+              servedModel: response.modelVersion || model,
               finishReason: response.finishReason || 'UNSPECIFIED',
               tokenCount: response.tokenCount || 0,
               generatedAt: new Date().toISOString()
@@ -607,8 +620,8 @@ Requirements:
     const result = await this.generateSentence({
       english: '猫', reading: 'ねこ', romaji: 'neko',
       partOfSpeech: '名詞', chinese: '貓', level: 'N5'
-    });
-    return { model: result.generation.model, validated: 'sentence', saved: false };
+    }, { onlyModel: DB.getModel() });
+    return { model: result.generation.model, servedModel: result.generation.servedModel, validated: 'sentence', saved: false };
   },
 
 

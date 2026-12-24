@@ -137,7 +137,7 @@ test('Gemini model discovery follows pages and excludes models without generateC
     if (requests.length === 1) return mockResponse(200, {
       models: [
         { name: 'models/gemini-image-only', supportedGenerationMethods: ['generateImage'] },
-        { name: 'models/gemini-2.5-flash', displayName: 'Gemini 2.5 Flash', supportedGenerationMethods: ['generateContent'] }
+        { name: 'models/gemini-3.5-flash-lite', displayName: 'Gemini 3.5 Flash-Lite', supportedGenerationMethods: ['generateContent'] }
       ], nextPageToken: 'second'
     });
     return mockResponse(200, { models: [
@@ -150,9 +150,52 @@ test('Gemini model discovery follows pages and excludes models without generateC
   assert.equal(new URL(requests[1].url).searchParams.get('pageToken'), 'second');
   assert.equal(requests[0].header, 'unit-test-key');
   assert.equal(JSON.stringify(gemini._modelCatalog).includes('unit-test-key'), false);
-  assert.equal(gemini._getModelList()[0], 'gemini-2.5-flash');
+  assert.equal(gemini._getModelList()[0], 'gemini-3.5-flash-lite');
   await gemini.discoverModels();
   assert.equal(requests.length, 2);
+});
+
+test('manual model refresh replaces cached results and filters duplicate and media-only endpoints', async () => {
+  let lookups = 0;
+  const model = (id, extra = {}) => ({ name: 'models/' + id, supportedGenerationMethods: ['generateContent'], ...extra });
+  const gemini = await loadGeminiWithFetch(async () => {
+    lookups++;
+    return mockResponse(200, { models: lookups === 1 ? [model('gemini-helium')] : [
+      model('gemini-3.5-flash-lite'), model('gemini-3.5-flash-lite'),
+      model('gemini-live-1'), model('gemini-test', { outputModalities: ['IMAGE'] })
+    ] });
+  }, 'gemini-helium', false);
+  await gemini.discoverModels();
+  await gemini.discoverModels();
+  assert.equal(lookups, 1);
+  const refreshed = await gemini.discoverModels({ force: true });
+  assert.deepEqual(Array.from(refreshed, m => m.id), ['gemini-3.5-flash-lite']);
+  assert.equal(await gemini.discoverModels(), refreshed);
+  assert.equal(lookups, 2);
+});
+
+test('an empty text catalog stops generation before any POST', async () => {
+  let posts = 0;
+  const gemini = await loadGeminiWithFetch(async (_url, options) => {
+    if (options.body) posts++;
+    return mockResponse(200, { models: [] });
+  }, 'gemini-helium', false);
+  await assert.rejects(gemini.testConnection(), /NO_GENERATION_MODELS/);
+  assert.equal(posts, 0);
+});
+
+test('connection probe reports quota for the selected model even when another text model is listed', async () => {
+  const generation = [];
+  const gemini = await loadGeminiWithFetch(async (url, options) => {
+    if (!options.body) return mockResponse(200, { models: ['gemini-4-neon', 'gemini-helium'].map(id => ({
+      name: 'models/' + id, supportedGenerationMethods: ['generateContent']
+    })) });
+    generation.push(url);
+    return mockResponse(429, { error: { status: 'RESOURCE_EXHAUSTED', message: 'quota exceeded' } });
+  }, 'gemini-4-neon', false);
+  await assert.rejects(gemini.testConnection(), error => error.status === 429 && error.model === 'gemini-4-neon');
+  assert.equal(generation.length, 1);
+  assert.match(generation[0], /gemini-4-neon:generateContent$/);
 });
 
 test('home recommendation single-flights refreshes and keeps request state on the home view', async () => {
@@ -360,17 +403,17 @@ test('blue ink home uses real history, recommendation and both kana shortcuts', 
   assert.doesNotMatch(html, /user-scalable=no/);
 });
 
-test('all public app surfaces use Japanese V1.7.1', async () => {
+test('all public app surfaces use Japanese V1.8.0', async () => {
   const [app, html, sw, version, manifest, pkg] = await Promise.all([
     text('app.js'), text('index.html'), text('sw.js'), text('version.json'), text('manifest.json'), text('package.json')
   ]);
-  assert.match(app, /APP_VERSION = 'V1_7_1'/);
-  assert.match(html, /app\.js\?v=V1_7_1/);
-  assert.match(sw, /Japanese-PWA-V1_7_1/);
+  assert.match(app, /APP_VERSION = 'V1_8_0'/);
+  assert.match(html, /app\.js\?v=V1_8_0/);
+  assert.match(sw, /Japanese-PWA-V1_8_0/);
   for (const module of ['japanese-learning', 'kana-data', 'kana-strokes', 'handwriting-engine']) assert.match(sw, new RegExp(module));
   assert.equal(JSON.parse(version).schemaVersion, 1);
-  assert.match(JSON.parse(manifest).name, /V1\.7\.1/);
-  assert.equal(JSON.parse(pkg).version, '1.7.1');
+  assert.match(JSON.parse(manifest).name, /V1\.8\.0/);
+  assert.equal(JSON.parse(pkg).version, '1.8.0');
 });
 
 test('kana reading keeps one input focused and uses audible iOS playback feedback', async () => {
@@ -409,7 +452,7 @@ test('all six practice modes share the compact setup layout', async () => {
   assert.match(style, /\.reading-practice-page \.reading-rule-grid \{ grid-template-columns: repeat\(4/);
 });
 
-test('V1.7.1 keeps Apple subscription repair and provider errors', async () => {
+test('V1.8.0 keeps Apple subscription repair and provider errors', async () => {
   const [manager, worker] = await Promise.all([text('reminder-manager.js'), text('worker.js')]);
   assert.match(manager, /forceRenew/);
   assert.match(manager, /SUBSCRIPTION_INVALID/);
@@ -567,7 +610,7 @@ test('all six completed practice paths qualify as study activity', async () => {
   }
 });
 
-test('V1.7.1 adds kana-to-romaji practice under handwriting with statistics', async () => {
+test('V1.8.0 adds kana-to-romaji practice under handwriting with statistics', async () => {
   const [app, style, module, backup] = await Promise.all([
     text('app.js'), text('style.css'), text('kana-reading.js'), text('backup-schema.js')
   ]);
@@ -583,11 +626,11 @@ test('V1.7.1 adds kana-to-romaji practice under handwriting with statistics', as
   assert.match(backup, /kanaReadingHistory/);
 });
 
-test('V1.7.1 recommends one daily word and stores its sentence practice', async () => {
+test('V1.8.0 recommends one daily word and stores its sentence practice', async () => {
   const [app, style, module, sw] = await Promise.all([
     text('app.js'), text('style.css'), text('daily-learning.js'), text('sw.js')
   ]);
-  assert.match(app, /daily-learning\.js\?v=V1_7_1/);
+  assert.match(app, /daily-learning\.js\?v=V1_8_0/);
   assert.match(app, /id="daily-learning-source-select"/);
   assert.match(app, /data-learning-row=/);
   assert.match(app, /generateDailyVocabulary/);
@@ -612,7 +655,7 @@ test('V1.7.1 recommends one daily word and stores its sentence practice', async 
   assert.match(module, /TARGET_NOT_USED/);
   assert.doesNotMatch(app, /Fallback: accept either two lines/);
   assert.match(style, /\.daily-vocab-grid/);
-  assert.match(sw, /daily-learning\.js\?v=V1_7_1/);
+  assert.match(sw, /daily-learning\.js\?v=V1_8_0/);
 });
 
 test('same-day generated examples append and target spellings are highlighted precisely', async () => {
@@ -626,7 +669,7 @@ test('same-day generated examples append and target spellings are highlighted pr
   assert.match(style, /\.hl-ja-target\s*\{/);
 });
 
-test('V1.7.1 rejects thought-only output and quarantines invalid AI sentence caches', async () => {
+test('V1.8.0 rejects thought-only output and quarantines invalid AI sentence caches', async () => {
   const app = await text('app.js');
   const client = await text('gemini-client.js');
   const extractor = client.slice(client.indexOf('_extractResponse(data)'), client.indexOf('async _callModelDetailed'));
@@ -668,7 +711,7 @@ test('backup and Drive sync include study days, handwriting and practice choices
   assert.match(app, /applyPracticePreferenceBundle/);
 });
 
-test('V1.7.1 reserves inline scores and never changes geometry after grading', async () => {
+test('V1.8.0 reserves inline scores and never changes geometry after grading', async () => {
   const [app, style] = await Promise.all([text('app.js'), text('style.css')]);
   assert.match(app, /class="kana-inline-metrics"/);
   assert.doesNotMatch(app, /id="kana-review-toggle"/);
@@ -684,7 +727,7 @@ test('V1.7.1 reserves inline scores and never changes geometry after grading', a
   assert.match(style, /\.kana-session \.kana-session-actions[^}]*position: static/s);
 });
 
-test('V1.7.1 keeps the last score inline and restores the completed-session summary', async () => {
+test('V1.8.0 keeps the last score inline and restores the completed-session summary', async () => {
   const [app, style] = await Promise.all([text('app.js'), text('style.css')]);
   const handwritingStart = app.indexOf('Views.kanaPractice =');
   const handwriting = app.slice(handwritingStart, app.indexOf('Views.kanaReadingPractice =', handwritingStart));

@@ -1,3 +1,4 @@
+import { katakanaToHiragana } from './daily-learning.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -73,7 +74,7 @@ test('word database renders at most forty cards, filters locally and preserves s
   const words = Array.from({length:95},(_,i)=>({ id:String(i), english:i===0?'<unsafe>':'単語'+i, chinese:'中文'+i, createdAt:'2026/10/08', wrongCount:0 }));
   const list = { innerHTML:'', onclick:null, scrollIntoView() {} }, pager = { innerHTML:'', onclick:null }, badge = {};
   const container = { querySelector: s => ({ '#db-list':list,'#db-pagination':pager,'.word-count-badge':badge }[s] || null) };
-  const ctx = { Views:{}, AppStorage:{ getItem:key => key === 'vocabWords' ? JSON.stringify(words) : null }, DB:{ getWords:()=>words, getBoostedWords:()=>[] }, escapeHTML, escapeAttr:escapeHTML, TTS:{ speakWhenReady() {} } };
+  const ctx = { katakanaToHiragana, Views:{}, AppStorage:{ getItem:key => key === 'vocabWords' ? JSON.stringify(words) : null }, DB:{ getWords:()=>words, getBoostedWords:()=>[] }, escapeHTML, escapeAttr:escapeHTML, TTS:{ speakWhenReady() {} } };
   const start = app.indexOf('Views.database ='), end = app.indexOf('\nViews.essay =',start);
   vm.runInNewContext(app.slice(start,end),ctx);
   const view = ctx.Views.database; view.sortMode='alpha'; view.deleteMode=true; view.selectedIds=new Set(['0']);
@@ -95,7 +96,7 @@ test('word database renders at most forty cards, filters locally and preserves s
 
 test('home history is bounded to ten records per page and groups dates', () => {
   const entries = Array.from({length:25},(_,i)=>({id:String(i), date:i<13?'2026/10/08':'2026/10/07', en:'この時計です。', reading:'このとけいです。', wordEn:'時計',wordReading:'とけい', zh:'這是鐘。'}));
-  const log = { innerHTML:'', querySelector:()=>null };
+  const log = { innerHTML:'', querySelector:()=>null, closest:()=>({open:true}) };
   const ctx = { Views:{}, DB:{ getCombinedSentenceLog:()=>entries }, document:{ getElementById:()=>log }, escapeHTML, highlightJapaneseTarget:escapeHTML, highlightZh:escapeHTML };
   const start=app.indexOf('Views.home ='), end=app.indexOf('// PRACTICE MODE SELECTOR',start);
   vm.runInNewContext(app.slice(start,end),ctx);

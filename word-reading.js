@@ -1,7 +1,7 @@
-import { kanaToRomaji, readingMatchesRows, katakanaToHiragana } from './daily-learning.js?v=V1_8_0';
-import { toKatakana, toHiragana, normalizeJapaneseAnswer } from './japanese-learning.js?v=V1_8_0';
-import { normalizeRomajiAnswer } from './kana-reading.js?v=V1_8_0';
-import { KANA_ROWS } from './kana-data.js?v=V1_8_0';
+import { kanaToRomaji, readingMatchesRows, katakanaToHiragana } from './daily-learning.js?v=V1_9_0';
+import { toKatakana, toHiragana, normalizeJapaneseAnswer } from './japanese-learning.js?v=V1_9_0';
+import { normalizeRomajiAnswer } from './kana-reading.js?v=V1_9_0';
+import { KANA_ROWS } from './kana-data.js?v=V1_9_0';
 
 // A box is a kana base, a small kana, a long vowel, or one visible mark.
 // NFKC folds half-width kana. Use spacing marks for an independent glyph in each box.
@@ -115,15 +115,25 @@ export function buildWordReadingQuestions(pool, preferences = {}, random = Math.
   return questions;
 }
 
+// Match the learner's spelling against the kana-derived answer. Keeping the vowel
+// separate lets both "syuu" and "shū" match しゅう without accepting しゆう.
+const readingAliases = Object.freeze({
+  sy:'sh', ty:'ch', cy:'ch', jy:'j', zy:'j', tch:'(?:tch|cch)',
+  si:'(?:si|shi)', ti:'(?:ti|chi)', tu:'(?:tu|tsu)', hu:'(?:hu|fu)', zi:'(?:zi|ji)',
+  ā:'aa', ī:'ii', ū:'uu', ē:'(?:ee|ei)', ō:'(?:oo|ou)'
+});
+
 export function checkWordReadingAnswer(question, answer) {
   const normalized = normalizeRomajiAnswer(answer);
   const expected = normalizeRomajiAnswer(question?.romaji);
-  // Per-syllable alternatives allow mixed Hepburn/Kunrei spellings.
-  const aliases = { shi: '(?:shi|si)', chi: '(?:chi|ti)', tsu: '(?:tsu|tu)', fu: '(?:fu|hu)', ji: '(?:ji|zi)' };
-  const tokens = expected.match(/shi|chi|tsu|fu|ji|./g) || [];
-  const pattern = tokens.map(token => aliases[token] || token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('');
-  return { normalized, expected, correct: !!normalized && new RegExp(`^${pattern}$`).test(normalized) };
-
+  const latin = normalized.normalize('NFD').replace(/\u0302/g, '\u0304').normalize('NFC');
+  let correct = !!normalized && normalized === expected;
+  if (!correct && /^[a-zāīūēō]+$/u.test(latin)) {
+    const pattern = latin.replace(/(?:sy|ty|cy|jy|zy)(?=[auoāūō])|tch|si|ti|tu|hu|zi|[āīūēō]/gu,
+      token => readingAliases[token]);
+    correct = new RegExp('^' + pattern + '$').test(expected);
+  }
+  return { normalized, expected, correct };
 }
 
 export function mergeWordReadingHistory(...sources) {
@@ -143,11 +153,26 @@ export function mergeWordReadingHistory(...sources) {
   return [...records.values()].sort((a, b) => b.ts - a.ts || a.id.localeCompare(b.id));
 }
 
+export function summarizeWordReadings(history) {
+  const correct = history.filter(item => item.correct).length;
+  return { attempts: history.length, correct, wrong: history.length - correct,
+    accuracy: history.length ? Math.round(correct / history.length * 100) : 0,
+    practiced: new Set(history.map(item => `${item.word}\u0000${item.reading}`)).size };
+}
+
 export class WordReadingProgressManager {
   constructor(storage) { this.storage = storage; this.historyKey = 'wordReadingHistory'; }
-  getHistory() {
-    if (typeof this.storage.getRecordCollection === 'function') return mergeWordReadingHistory(this.storage.getRecordCollection(this.historyKey));
-    try { return mergeWordReadingHistory(JSON.parse(this.storage.getItem(this.historyKey) || '[]')); } catch { return []; }
+  getHistory(mode) {
+    let records;
+    if (typeof this.storage.getRecordCollection === 'function') records = this.storage.getRecordCollection(this.historyKey);
+    else {
+      try { records = JSON.parse(this.storage.getItem(this.historyKey) || '[]'); }
+      catch { records = []; }
+    }
+    const history = mergeWordReadingHistory(records);
+    if (mode === 'yoon') return history.filter(item => item.id.startsWith('yoon:'));
+    if (mode === 'wordReading') return history.filter(item => !item.id.startsWith('yoon:'));
+    return history;
   }
   saveHistory(history) {
     const normalized = mergeWordReadingHistory(history);
@@ -156,7 +181,9 @@ export class WordReadingProgressManager {
   }
   recordAttempt(question, answer, correct) {
     const ts = Date.now();
-    const entry = { id: `${ts}-${crypto.randomUUID?.() || Math.random().toString(36).slice(2)}`,
+    // The mode prefix survives existing CSV exports and older clients' Drive merges.
+    const prefix = question.mode === 'yoon' ? 'yoon:' : '';
+    const entry = { id: `${prefix}${ts}-${crypto.randomUUID?.() || Math.random().toString(36).slice(2)}`,
       ts, date: new Date(ts).toLocaleDateString('en-CA'), word: question.word, reading: question.reading,
       display: question.display, romaji: question.romaji, answer, script: question.script, correct: correct === true };
     if (typeof this.storage.appendRecord === 'function') this.storage.appendRecord(this.historyKey, entry);
@@ -164,20 +191,17 @@ export class WordReadingProgressManager {
     return entry;
   }
   mergeRemote(records) { const merged = mergeWordReadingHistory(this.getHistory(), records); this.saveHistory(merged); return merged; }
-  getSummary() {
+  getSummary(mode = 'all') {
     const version = this.storage.getCollectionVersion?.(this.historyKey);
-    if (version !== undefined && version !== null && this._summaryVersion === version && this._summaryCache) return structuredClone(this._summaryCache);
-    const summary = this._computeSummary();
-    if (version !== undefined && version !== null) { this._summaryVersion = version; this._summaryCache = structuredClone(summary); }
-    return summary;
+    if (version == null) return this._computeSummary(mode);
+    if (version !== this._summaryVersion || !this._summaryCache) {
+      this._summaryVersion = version;
+      this._summaryCache = new Map();
+    }
+    if (!this._summaryCache.has(mode)) this._summaryCache.set(mode, this._computeSummary(mode));
+    return { ...this._summaryCache.get(mode) };
   }
-  _computeSummary() {
-    const history = this.getHistory();
-    const correct = history.filter(item => item.correct).length;
-    return { attempts: history.length, correct, wrong: history.length - correct,
-      accuracy: history.length ? Math.round(correct / history.length * 100) : 0,
-      practiced: new Set(history.map(item => `${item.word}\u0000${item.reading}`)).size };
-  }
+  _computeSummary(mode) { return summarizeWordReadings(this.getHistory(mode)); }
   exportCSV() {
     const rows = this.getHistory().map(item => [item.id, item.date, item.ts,
       item.script === 'katakana' ? '片假名' : '平假名', item.word, item.reading,

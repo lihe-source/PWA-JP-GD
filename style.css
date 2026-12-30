@@ -4611,7 +4611,7 @@ body { background: var(--bg); }
 }
 .study-streak-card::after {
   display: block; z-index: -1; inset: 0 0 auto auto; width: 112px; height: 112px;
-  border-radius: 0; background: url('icon-192.png?v=V1_8_0') center / cover;
+  border-radius: 0; background: url('icon-192.png?v=V1_9_0') center / cover;
   mask-image: radial-gradient(ellipse closest-side,#000 75%,transparent 100%);
   mix-blend-mode: lighten;
 }
@@ -5112,4 +5112,22 @@ body { background: var(--bg); }
 @media (prefers-reduced-motion: no-preference) {
   .hero-refresh-btn[aria-busy="true"] svg { animation: recommendation-refresh 1.1s linear infinite; }
   @keyframes recommendation-refresh { to { transform: rotate(360deg); } }
+}
+
+/* Keep small kana at their native Japanese size; the tint marks their position. */
+.yoon-setup .kana-setup-heading p { display:block; margin-top:2px; line-height:1.5; }
+.yoon-example { display:flex; gap:16px; align-items:center; padding:10px 14px; margin:10px 0 14px; border-radius:12px; background:var(--primary-faint); }
+.yoon-example > b { font:700 30px/1.35 var(--journal-serif); color:var(--text); }
+.yoon-example > span { display:grid; gap:2px; color:var(--text); }
+.yoon-example small, .yoon-pool-summary { font-size:13px; line-height:1.5; color:var(--text-muted); }
+.yoon-small { padding:0; color:var(--primary-dark); background:var(--primary-faint); border-bottom:2px solid var(--primary); border-radius:3px; }
+.yoon-options { display:grid; gap:12px; }
+.yoon-options fieldset { min-width:0; margin:0; padding:0; border:0; }
+.yoon-options legend { padding:0; margin-bottom:4px; font-weight:700; font-size:14px; color:var(--text); }
+.yoon-choices { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:5px; }
+.yoon-choices .chip { width:100%; min-width:0; min-height:45px; margin:0; padding:4px 2px; font-size:14px; line-height:1.25; }
+.yoon-pool-summary { margin:12px 0 0; }
+.yoon-breakdown { display:block; color:var(--text); font-size:14px; line-height:1.55; }
+@media (min-width:740px) {
+  .yoon-options { grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px 20px; }
 }

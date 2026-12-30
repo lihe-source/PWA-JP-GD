@@ -1,4 +1,4 @@
-import { KANA_ROWS, MIXED_KANA_COUNTS } from './kana-data.js?v=V1_8_0';
+import { KANA_ROWS, MIXED_KANA_COUNTS } from './kana-data.js?v=V1_9_0';
 // Portable settings only. Never include OAuth tokens, device identities or learning records.
 const FORMAT = 'japanese-pwa-settings';
 const ITERATIONS = 600000;
@@ -31,32 +31,41 @@ const rules = {
   geminiModel: value => /^gemini-[a-z0-9.-]{1,100}$/i.test(value),
   gdriveAutoSync: choices(['0','1']), ttsEnabled: choices(['true','false']),
   ttsDelay: choices(['0','300','600','1000','2000']), japaneseJlptLevel: choices(['N1','N2','N3','N4','N5']),
-  lastPracticeMode: choices(['quiz','kana','kanaReading','similarKana','wordReading','essay','reading','aiask']),
+  lastPracticeMode: choices(['quiz','kana','kanaReading','similarKana','yoon','wordReading','essay','reading','aiask']),
   dbSortMode: choices(['createdAt','alpha','wrongCount']),
   dailyLearningPreferencesV1: jsonSetting(v => choices(['database','level'])(v.source) && rows(v.rows) && object(v.scriptRows) && rows(v.scriptRows.hiragana) && rows(v.scriptRows.katakana)),
   wordPracticePreferencesV1: jsonSetting(v => choices([5,10,15,20,25,30])(v.count) && choices(['newest','all'])(v.order)),
   kanaPracticePreferencesV1: jsonSetting(v => validMixedSettings(v) && script(v.script) && rows(v.rows) && repeat(v.repeat) && choices(['trace','copy','recall'])(v.mode) && choices([0,5,10,20])(v.count) && bool(v.weakOnly) && choices(['auto','phone','tablet'])(v.layout) && choices(['auto','pen','touch'])(v.inputMode) && bool(v.diagnostics) && bool(v.autoSpeak)),
   kanaReadingPreferencesV1: jsonSetting(v => validMixedSettings(v, { allowWeak: true }) && script(v.script) && rows(v.rows) && repeat(v.repeat)),
+  yoonPreferencesV1: jsonSetting(v => script(v.script) && choices(['syllable','word','mixed'])(v.kind) &&
+    choices(['all','ゃ','ゅ','ょ'])(v.small) && choices([10,...MIXED_KANA_COUNTS])(v.count)),
   wordReadingPreferencesV1: jsonSetting(v => script(v.script) && rows(v.rows) && choices([5,10,15,20,25,30])(v.count))
 };
 export const SETTINGS_GROUPS = {
   'Google Drive':['gdriveClientId','gdriveFolderId','gdriveAutoSync'],
   'AI':['geminiApiKey','geminiModel'],
   '發音':['ttsEnabled','ttsDelay'],
-  '學習偏好':['japaneseJlptLevel','lastPracticeMode','dbSortMode','dailyLearningPreferencesV1','wordPracticePreferencesV1','kanaPracticePreferencesV1','kanaReadingPreferencesV1','wordReadingPreferencesV1']
+  '學習偏好':['japaneseJlptLevel','lastPracticeMode','dbSortMode','dailyLearningPreferencesV1','wordPracticePreferencesV1','kanaPracticePreferencesV1','kanaReadingPreferencesV1','wordReadingPreferencesV1','yoonPreferencesV1']
 };
 export function selectSettings(current, incoming, groups) {
   const result = {...validateSettings(current)};
   validateSettings(incoming);
-  groups.forEach(group => { if (!SETTINGS_GROUPS[group]) throw new Error('UNKNOWN_SETTINGS_GROUP'); SETTINGS_GROUPS[group].forEach(key => result[key] = incoming[key]); });
+  for (const group of groups) {
+    if (!SETTINGS_GROUPS[group]) throw new Error('UNKNOWN_SETTINGS_GROUP');
+    for (const key of SETTINGS_GROUPS[group]) {
+      if (Object.hasOwn(incoming, key)) result[key] = incoming[key];
+    }
+  }
   return validateSettings(result);
 }
 export const SETTINGS_KEYS = Object.freeze(Object.keys(rules));
 export function validateSettings(settings) {
-  if (!object(settings) || Object.keys(settings).length !== SETTINGS_KEYS.length || Object.keys(settings).some(key => !Object.hasOwn(rules, key))) throw new Error('設定檔格式不符，未變更本機設定。');
+  if (!object(settings) || Object.keys(settings).some(key => !Object.hasOwn(rules, key))) throw new Error('設定檔格式不符，未變更本機設定。');
   const clean = {};
   for (const key of SETTINGS_KEYS) {
-    if (typeof settings[key] !== 'string' || !rules[key](settings[key])) throw new Error('設定內容不完整或不支援，未變更本機設定。');
+    // Older settings exports predate the independent contracted-sound practice.
+    if (key === 'yoonPreferencesV1' && !Object.hasOwn(settings, key)) continue;
+    if (!Object.hasOwn(settings, key) || typeof settings[key] !== 'string' || !rules[key](settings[key])) throw new Error('設定內容不完整或不支援，未變更本機設定。');
     clean[key] = settings[key];
   }
   return clean;
@@ -105,7 +114,7 @@ export async function decryptSettings(raw, password) {
 export async function applySettings(storage, settings, onStage = () => {}) {
   const clean = validateSettings(settings);
   await storage.atomicUpdate(() => {
-    for (const key of SETTINGS_KEYS) storage.setItem(key, clean[key]);
+    for (const [key,value] of Object.entries(clean)) storage.setItem(key, value);
     onStage();
   });
 }
@@ -191,7 +200,7 @@ export function mountSettingsVault({ container, modal, snapshot, restore, availa
           box.textContent = `備份時間：${new Date(preview.createdAt).toLocaleString()}\n勾選要還原的項目；未勾選的設定維持目前值。`;
           const current = await snapshot();
           for (const [group, keys] of Object.entries(SETTINGS_GROUPS)) {
-            const changed = keys.filter(key => current[key] !== s[key]);
+            const changed = keys.filter(key => Object.hasOwn(s, key) && current[key] !== s[key]);
             const label = document.createElement('label'); label.className = 'vault-group';
             const check = document.createElement('input'); check.type='checkbox'; check.dataset.settingGroup=group; check.checked=changed.length>0;
             const text = document.createElement('span'); text.textContent = `${group}：${changed.length ? `${changed.length} 個設定不同` : '與目前相同'}`;

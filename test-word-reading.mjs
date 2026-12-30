@@ -1,4 +1,5 @@
 import { readingProgress, readingFeedback, firstAttemptSummary } from './ui-runtime.js';
+import { yoonBreakdown } from './yoon.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { makeSpellingPool, spellingCells, matchesSpelling, makeWordReadingPool, buildWordReadingQuestions, checkWordReadingAnswer, WordReadingProgressManager, mergeWordReadingHistory } from './word-reading.js';
@@ -55,7 +56,7 @@ test('reading attempt history merges by ID and preserves wrong answers for backu
   assert.equal(manager.getHistory().find(item => item.id === first.id).answer, 'wrong');
 });
 
-test('word reading preserves keyboard input, requeues wrong words, and shows every answer with sounds', () => {
+function createReadingSession() {
   const source = readFileSync(new URL('./app.js', import.meta.url), 'utf8');
   const block = source.slice(source.indexOf('Views.wordReadingPractice ='), source.indexOf('// READING QUIZ VIEW'));
   const elements = new Map();
@@ -64,7 +65,7 @@ test('word reading preserves keyboard input, requeues wrong words, and shows eve
   }
   const calls = [], timers = [], records = [];
   const container = { innerHTML: '' };
-  const context = { readingProgress, readingFeedback, firstAttemptSummary, Views: { kanaReadingPractice: { _focusAnswerInput: () => true } },
+  const context = { readingProgress, readingFeedback, firstAttemptSummary, yoonBreakdown, Views: { kanaReadingPractice: { _focusAnswerInput: () => true } },
     document: { getElementById: id => elements.get(id) },
     Router: { quizActive: true }, GDrive: { scheduleStudyStreakSync: () => calls.push('sync') },
     Sound: { playCorrect: () => calls.push('correct'), playWrong: () => calls.push('wrong'), playResult: () => calls.push('result') },
@@ -74,7 +75,12 @@ test('word reading preserves keyboard input, requeues wrong words, and shows eve
     todayStr: () => '2026/09/26', refreshStudyStreakUI() {}, resumeAppUpdateWhenSafe() {},
     setTimeout: fn => (timers.push(fn), timers.length), clearTimeout() {} };
   vm.runInNewContext(block, context);
-  const view = context.Views.wordReadingPractice;
+  return { views:context.Views, elements, calls, records, timers, container };
+}
+
+test('word reading preserves keyboard input, requeues wrong words, and shows every answer with sounds', () => {
+  const {views,elements,calls,records,timers,container}=createReadingSession();
+  const view = views.wordReadingPractice;
   view.state.items = buildWordReadingQuestions(makeWordReadingPool(words, ['a', 'ka']), { count: 5 }, () => 0.3);
   view.state.initialTotal = 5;
   view.paintQuestion();
@@ -101,6 +107,24 @@ test('word reading preserves keyboard input, requeues wrong words, and shows eve
   assert.equal(records.length, 6);
   timers.shift()?.();
   assert.ok(calls.includes('result'));
+});
+
+test('a second mistake on a contracted sound finishes its one review round', () => {
+  const {views,elements,records,timers,container}=createReadingSession();
+  const view = views.yoonPractice;
+  const item = {mode:'yoon',reading:'しゃつ',display:'シャツ',word:'シャツ',meaning:'襯衫',romaji:'shatsu',script:'katakana'};
+  Object.assign(view.state,{index:0,initialTotal:1,results:[],items:[item],questionMode:'yoon'});
+  const input=elements.get('word-reading-answer');
+  input.value='shiyatsu';view.submitAnswer(container);
+  assert.equal(view.state.items.length,2);
+  assert.match(elements.get('word-reading-feedback').innerHTML,/シ ＋ ャ → シャ（sha）/);
+  assert.match(elements.get('word-reading-progress-text').textContent,/錯題補練 1 \/ 1/);
+  input.value='shiyatsu';view.submitAnswer(container);
+  assert.equal(view.state.items.length,2);
+  assert.doesNotMatch(elements.get('word-reading-feedback').innerHTML,/已追加補練/);
+  timers.shift()();
+  assert.match(container.innerHTML,/拗音練習完成/);
+  assert.equal(records.length,2);
 });
 
 test('schema 3 backup contains word reading and schema 2 backups still restore', () => {

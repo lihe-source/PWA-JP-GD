@@ -107,3 +107,15 @@ test('weak mode is portable for kana reading and invalid for handwriting', () =>
   });
   assert.throws(() => validateSettings(original));
 });
+
+test('restoring a pre-yoon settings file preserves the current yoon choices', async () => {
+  const old = fixture();
+  const choices = JSON.stringify({script:'katakana',kind:'word',small:'ゃ',count:50});
+  const current = {...old,lastPracticeMode:'yoon',yoonPreferencesV1:choices};
+  assert.equal(validateSettings(current).yoonPreferencesV1, choices);
+  assert.equal(selectSettings(current,old,['學習偏好']).yoonPreferencesV1, choices);
+  const writes = new Map();
+  await applySettings({atomicUpdate:async fn=>fn(),setItem:(key,value)=>writes.set(key,value)},old);
+  assert.equal(writes.has('yoonPreferencesV1'),false);
+  assert.throws(()=>validateSettings({...current,yoonPreferencesV1:'{"script":"invalid"}'}));
+});

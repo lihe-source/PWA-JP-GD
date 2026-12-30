@@ -22,7 +22,7 @@ export function toggleRows(rows, ids) {
 }
 
 export const modeNames = {quiz:'單字拼寫',kana:'五十音手寫',kanaReading:'五十音讀音',wordReading:'單詞讀音',
-  similarKana:'相似字形',essay:'文章撰寫',reading:'文章閱讀',aiask:'AI 詢問'};
+  yoon:'拗音練習',similarKana:'相似字形',essay:'文章撰寫',reading:'文章閱讀',aiask:'AI 詢問'};
 
 export function openWeakReading(DB, Router, script) {
   DB.saveKanaReadingPreferences({questionMode:'weak', script, rows:['all']});

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cloudError, driveReadFetch, verifyDriveReceipt, sessionValue, setSessionValue } from './cloud-runtime.js';
 import { collectionRows } from './collection-store.js';
-import { SETTINGS_GROUPS, selectSettings } from './settings-vault.js';
+import { SETTINGS_GROUPS, SETTINGS_KEYS, selectSettings } from './settings-vault.js';
 test('read transport retries transient reads but never repeats an uncertain upload', async () => {
   let calls=0;
   const fetcher=async () => {calls++;return new Response('{}',{status:503,headers:{'retry-after':'0'}});};
@@ -36,7 +36,7 @@ test('array migration preserves order, duplicates, primitives and timestamps',()
   assert.deepEqual(rows.map(row=>row.position),[0,1,2,3,4]);
 });
 test('settings groups cover every allowed field exactly once',()=>{
-  const keys=Object.values(SETTINGS_GROUPS).flat();assert.equal(new Set(keys).size,keys.length);assert.equal(keys.length,15);
+  const keys=Object.values(SETTINGS_GROUPS).flat();assert.equal(new Set(keys).size,keys.length);assert.deepEqual(keys.sort(),[...SETTINGS_KEYS].sort());
 });
 import { mergeLearningStates, mergeDeletedRecords, learningDelta } from './learning-sync.js';
 test('deletion marks survive older device states without affecting different records',()=>{

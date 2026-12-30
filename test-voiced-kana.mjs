@@ -7,6 +7,7 @@ import { readingMatchesRows, normalizeDailyLearningPreferences, normalizeDailyVo
 import { checkKanaReadingAnswer, KanaReadingProgressManager } from './kana-reading.js';
 import { KanaProgressManager } from './japanese-learning.js';
 import { makeWordReadingPool, normalizeWordReadingPreferences, WordReadingProgressManager } from './word-reading.js';
+import { normalizeYoonPreferences } from './yoon.js';
 import { BackupSchema } from './backup-schema.js';
 import { mergeLearningStates } from './learning-sync.js';
 const app = readFileSync(new URL('./app.js', import.meta.url), 'utf8');
@@ -88,7 +89,7 @@ test('daily recommendation script pools do not borrow voiced rows and cache sche
 test('all three practice preferences survive full backup and restore with voiced rows', () => {
   const data = new Map();
   const context = { AppStorage:{getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)},
-    KANA_ROWS,KANA_REPEAT_OPTIONS,normalizeMixedPractice,normalizeWordReadingPreferences,normalizeDailyLearningPreferences,
+    KANA_ROWS,KANA_REPEAT_OPTIONS,normalizeMixedPractice,normalizeYoonPreferences,normalizeWordReadingPreferences,normalizeDailyLearningPreferences,
     DAILY_LEARNING_SOURCES:{DATABASE:'database',LEVEL:'level'},STUDY_DAYS_CSV_HEADER:'date,type',
     JAPANESE_DEFAULTS:{jlptLevel:'N5'} };
   vm.runInNewContext(app.slice(app.indexOf('const DB = {'), app.indexOf('\nfunction getOrCreateJapaneseDeviceId()'))+'\nthis.db = DB;',context);
@@ -96,6 +97,7 @@ test('all three practice preferences survive full backup and restore with voiced
   db.saveKanaPracticePreferences({script:'katakana',rows:['ga','pa'],repeat:3,questionMode:'mixed',mixedRows:{hiragana:['ka'],katakana:['ga']},mixedCount:70});
   db.saveKanaReadingPreferences({script:'both',rows:['da','za'],repeat:5,questionMode:'weak'});
   db.saveWordReadingPreferences({script:'hiragana',rows:['ba','pa'],count:10});
+  db.saveYoonPreferences({script:'katakana',small:'ゅ',count:50,kind:'word'});
   db.saveDailyLearningPreferences({source:'level',scriptRows:{hiragana:['ga'],katakana:['pa']}});
   const bundle=JSON.parse(JSON.stringify(db.getPracticePreferenceBundle()));
   assert.equal(bundle.kanaReading.questionMode, 'weak');

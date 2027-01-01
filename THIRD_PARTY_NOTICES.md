@@ -20,3 +20,9 @@ https://github.com/KanjiVG/kanjivg/tree/610091ce618cf757ed1357a8954cd65283e015d6
 The SVG path data and initial points are converted to offline JavaScript JSON.
 These derived stroke definitions retain CC BY-SA 3.0 attribution and terms;
 see KANJIVG-LICENSE.txt. Existing basic kana paths are unchanged.
+
+## 五十音總表的日語語音
+
+`kana-pronunciations.js` 包含以 Open JTalk 及 HTS Voice “Mei” 合成的日語音節。HTS Voice “Mei” 由 MMDAgent Project Team 發行，© 2009–2013 Nagoya Institute of Technology, Department of Computer Science，採 Creative Commons Attribution 3.0 授權。本程式依假名指定音素、合成語音、修整首尾留白、調整音量並轉為單聲道 MP3。
+
+[MMDAgent 專案](https://mmdagent.sourceforge.io/) · [pyopenjtalk-plus](https://pypi.org/project/pyopenjtalk-plus/) · [CC BY 3.0 授權條款](https://creativecommons.org/licenses/by/3.0/)

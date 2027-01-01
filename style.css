@@ -4611,7 +4611,7 @@ body { background: var(--bg); }
 }
 .study-streak-card::after {
   display: block; z-index: -1; inset: 0 0 auto auto; width: 112px; height: 112px;
-  border-radius: 0; background: url('icon-192.png?v=V1_9_0') center / cover;
+  border-radius: 0; background: url('icon-192.png?v=V1_10_0') center / cover;
   mask-image: radial-gradient(ellipse closest-side,#000 75%,transparent 100%);
   mix-blend-mode: lighten;
 }
@@ -5130,4 +5130,78 @@ body { background: var(--bg); }
 .yoon-breakdown { display:block; color:var(--text); font-size:14px; line-height:1.55; }
 @media (min-width:740px) {
   .yoon-options { grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px 20px; }
+}
+
+/* Kana reference. Keep all five vowels in view even on compact phones. */
+.kana-chart-page {
+  width: min(100%, 760px);
+  margin: 0 auto;
+  padding: 4px clamp(8px, 2.5vw, 18px) 12px;
+}
+.kana-chart-page > .practice-mode-bar { position: static; width: 100%; margin: 0 0 10px; }
+.kana-chart {
+  padding: clamp(9px, 2.6vw, 22px);
+  color: var(--text);
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+.chart-title h1 { margin: 0 0 12px; color: var(--text); font: 750 clamp(23px, 5.5vw, 30px)/1.3 var(--journal-serif); }
+.chart-choices { display: grid; gap: 4px; }
+.chart-choices button {
+  min-width: 0;
+  padding: 5px 2px;
+  border: 1px solid transparent;
+  color: var(--text-muted);
+  background: transparent;
+  line-height: 1.2;
+  font-family: inherit;
+  font-weight: 650;
+  font-size: 15px;
+  border-radius: 8px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.chart-script { grid-template-columns: 1fr 1fr; padding: 3px; border-radius: 11px; background: var(--panel-tint); }
+.chart-script button[aria-pressed="true"] { color: #fff; background: var(--primary-dark); }
+.chart-section { grid-template-columns: 1fr 1.5fr 1fr; margin-top: 5px; }
+.chart-section button { border-radius: 0; border-bottom: 2px solid var(--border); }
+.chart-section button[aria-pressed="true"] { color: var(--primary-dark); border-bottom-color: var(--primary); }
+.chart-status { margin: 9px 1px; min-height: 21px; font-size: 14px; line-height: 1.5; color: var(--text-muted); }
+.chart-table { width: 100%; margin: 0; table-layout: fixed; border-collapse: separate; border-spacing: 0; line-height: 1.15; }
+.chart-row-col { width: clamp(33px, 10vw, 53px); }
+.chart-table th, .chart-table td { text-align: center; vertical-align: middle; }
+.chart-table thead th {
+  position: sticky; top: 0; z-index: 1; height: 43px; padding: 3px 0;
+  color: var(--primary-dark); background: var(--primary-faint); box-shadow: inset 0 -1px var(--border);
+}
+.chart-table thead th:first-child { border-top-left-radius: 8px; font-size: 13px; }
+.chart-table thead th:last-child { border-top-right-radius: 8px; }
+.chart-table thead [lang="ja"] { display: block; font-size: 17px; }
+.chart-table thead small { display: block; font: 600 12px/1.15 system-ui, sans-serif; }
+.chart-table tbody th, .chart-table tfoot th {
+  padding: 2px 1px; color: var(--text-muted); font: 700 14px/1.2 system-ui, sans-serif;
+}
+.chart-table tbody :is(th, td), .chart-table tfoot :is(th, td) { border-bottom: 1px solid var(--border); }
+.chart-table td { padding: 2px 1px; }
+.chart-kana {
+  display: flex; width: 100%; min-height: 50px; flex-direction: column; align-items: center; justify-content: center;
+  gap: 1px; padding: 3px 0; font-family: inherit; background: transparent; color: var(--text);
+  border: 1px solid transparent; border-radius: 8px; cursor: pointer; touch-action: manipulation;
+}
+.chart-kana [lang="ja"] { font: 600 clamp(21px, 5.3vw, 28px)/1.2 "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif; white-space: nowrap; }
+.chart-kana small { font: 550 13px/1.2 system-ui, sans-serif; color: var(--text-muted); }
+.chart-table tfoot .chart-kana { flex-direction: row; justify-content: flex-start; gap: 9px; padding-left: 10px; }
+.chart-nasal-name { font-size: 13px; color: var(--text-muted); }
+.chart-table .chart-gap { color: var(--text-muted); font-size: 11px; }
+.chart-kana[aria-current="true"] { color: var(--primary-dark); background: var(--primary-faint); border-color: var(--primary); }
+.kana-chart button:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.chart-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (hover: hover) {
+  .chart-kana:hover, .chart-section button:hover { background: var(--primary-faint); color: var(--primary-dark); }
+}
+@media (max-width: 370px) {
+  .kana-chart-page { padding-inline: 5px; }
+  .kana-chart { padding-inline: 6px; }
+  .chart-kana [lang="ja"] { font-size: 21px; }
 }

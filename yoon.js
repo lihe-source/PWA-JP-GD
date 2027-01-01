@@ -1,6 +1,6 @@
-import { kanaToRomaji, katakanaToHiragana } from './daily-learning.js?v=V1_9_0';
-import { toKatakana } from './japanese-learning.js?v=V1_9_0';
-import { shuffleKana, MIXED_KANA_COUNTS } from './kana-data.js?v=V1_9_0';
+import { kanaToRomaji, katakanaToHiragana } from './daily-learning.js?v=V1_10_0';
+import { toKatakana } from './japanese-learning.js?v=V1_10_0';
+import { shuffleKana, MIXED_KANA_COUNTS } from './kana-data.js?v=V1_10_0';
 
 const BASES = 'きぎしじちにひびぴみり';
 const SMALL = 'ゃゅょ';
@@ -39,9 +39,13 @@ function question(kind, word, reading, meaning) {
     small: [...new Set(groups.map(pair => pair[1]))].join('') };
 }
 
-export function makeYoonBank(personalWords = []) {
-  const syllables = [...BASES].flatMap(base => [...SMALL].map(mark =>
+export function makeYoonSyllables() {
+  return [...BASES].flatMap(base => [...SMALL].map(mark =>
     question('syllable', base + mark, base + mark, '拗音音節')));
+}
+
+export function makeYoonBank(personalWords = []) {
+  const syllables = makeYoonSyllables();
   const words = new Map(vocabulary.map(([word, reading, meaning]) =>
     [reading, question('word', word, reading, meaning)]));
   for (const item of personalWords) {

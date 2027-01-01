@@ -1,40 +1,41 @@
-import {sampleWords, toggleRows, modeNames, openWeakReading, mountKanaReport, organizeWordActions, foldDriveConfig} from './practice-tools.js?v=V1_9_0';
-import { YOON_COUNTS, makeYoonBank, selectYoonPool, buildYoonQuestions, yoonBreakdown, normalizeYoonPreferences } from './yoon.js?v=V1_9_0';
-import { SIMILAR_KANA_GROUPS, SMALL_TSU, similarKanaPool, similarKanaQuestions } from './similar-kana.js?v=V1_9_0';
-import { cloudError, driveReadFetch, sessionValue, setSessionValue, verifyDriveReceipt } from './cloud-runtime.js?v=V1_9_0';
-import { ViewWorkManager, preserveSettingsView, readArray, createToastController } from './interaction-runtime.js?v=V1_9_0';
-import { createGeminiClient } from './gemini-client.js?v=V1_9_0';
-import { BackgroundJobs } from './background-jobs.js?v=V1_9_0';
-import { readingProgress, readingFeedback, firstAttemptSummary, setupPracticeViewport, applyColorTheme, themePickerMarkup, createModalFocusManager, mountSettingsGroups, enhanceKeyboardOptions, uiIcon } from './ui-runtime.js?v=V1_9_0';
-import { mountSettingsVault, applySettings } from './settings-vault.js?v=V1_9_0';
+import { mountKanaChart } from './kana-chart.js?v=V1_10_0';
+import {sampleWords, toggleRows, modeNames, openWeakReading, mountKanaReport, organizeWordActions, foldDriveConfig} from './practice-tools.js?v=V1_10_0';
+import { YOON_COUNTS, makeYoonBank, selectYoonPool, buildYoonQuestions, yoonBreakdown, normalizeYoonPreferences } from './yoon.js?v=V1_10_0';
+import { SIMILAR_KANA_GROUPS, SMALL_TSU, similarKanaPool, similarKanaQuestions } from './similar-kana.js?v=V1_10_0';
+import { cloudError, driveReadFetch, sessionValue, setSessionValue, verifyDriveReceipt } from './cloud-runtime.js?v=V1_10_0';
+import { ViewWorkManager, preserveSettingsView, readArray, createToastController } from './interaction-runtime.js?v=V1_10_0';
+import { createGeminiClient } from './gemini-client.js?v=V1_10_0';
+import { BackgroundJobs } from './background-jobs.js?v=V1_10_0';
+import { readingProgress, readingFeedback, firstAttemptSummary, setupPracticeViewport, applyColorTheme, themePickerMarkup, createModalFocusManager, mountSettingsGroups, enhanceKeyboardOptions, uiIcon } from './ui-runtime.js?v=V1_10_0';
+import { mountSettingsVault, applySettings } from './settings-vault.js?v=V1_10_0';
 let settingsVaultBusy = false;
-import { syncLearningState, mergeLearningStates, mergeDeletedRecords, escapeDriveQuery } from './learning-sync.js?v=V1_9_0';
-import { canUpdateApp, isPracticeActive } from './practice-lifecycle.js?v=V1_9_0';
-import { mountStorageStatus } from './storage-status-ui.js?v=V1_9_0';
+import { syncLearningState, mergeLearningStates, mergeDeletedRecords, escapeDriveQuery } from './learning-sync.js?v=V1_10_0';
+import { canUpdateApp, isPracticeActive } from './practice-lifecycle.js?v=V1_10_0';
+import { mountStorageStatus } from './storage-status-ui.js?v=V1_10_0';
 let StorageUI = null;
-import { AppStorage } from './storage.js?v=V1_9_0';
-import { BackupSchema, mergePracticeHistory } from './backup-schema.js?v=V1_9_0';
-import { VersionManager } from './version-manager.js?v=V1_9_0';
-import { TrendChart } from './chart-renderer.js?v=V1_9_0';
-import { PUSH_CONFIG } from './push-config.js?v=V1_9_0';
-import { ReminderManager, reminderErrorMessage } from './reminder-manager.js?v=V1_9_0';
-import { StudyStreakManager, STUDY_ACTIVITY_TYPES, STUDY_DAYS_CSV_HEADER, mergeStudyDays, dateKeyFor } from './study-streak.js?v=V1_9_0';
-import { JAPANESE_DEFAULTS, KanaProgressManager, buildKanaProgress, mergeHandwritingHistory, normalizeJapaneseAnswer, normalizeJapaneseWord, resolveWritingLayout } from './japanese-learning.js?v=V1_9_0';
-import { BASIC_KANA, MIXED_KANA_COUNTS, buildMixedKanaPractice, mixedKanaPool, normalizeMixedPractice, KANA_REPEAT_OPTIONS, KANA_ROWS, kanaRowLabel, kanaRowGroupHeading, buildRepeatedKanaPractice, getKanaSet } from './kana-data.js?v=V1_9_0';
-import { HandwritingEngine } from './handwriting-engine.js?v=V1_9_0';
-import { DAILY_LEARNING_SOURCES, LEARNING_KANA_ROWS, dailyLearningSignature, normalizeDailyLearningPreferences, normalizeDailyVocabulary, parseDailyVocabularyResponse, parseGeneratedSentenceResponse, selectedLearningRowLabel, selectedLearningRows, selectedLearningPreferenceLabel, kanaToRomaji, katakanaToHiragana, hiraganaToKatakana, splitTargetMatches, validateGeneratedSentence, validateStoredGeneratedSentence } from './daily-learning.js?v=V1_9_0';
-import { KANA_READING_ACCURACY_TARGET, KanaReadingProgressManager, checkKanaReadingAnswer } from './kana-reading.js?v=V1_9_0';
-import { makeSpellingPool, matchesSpelling, spellingCells, WordReadingProgressManager, summarizeWordReadings, WORD_READING_COUNTS, normalizeWordReadingPreferences, makeWordReadingPool, buildWordReadingQuestions, checkWordReadingAnswer } from './word-reading.js?v=V1_9_0';
+import { AppStorage } from './storage.js?v=V1_10_0';
+import { BackupSchema, mergePracticeHistory } from './backup-schema.js?v=V1_10_0';
+import { VersionManager } from './version-manager.js?v=V1_10_0';
+import { TrendChart } from './chart-renderer.js?v=V1_10_0';
+import { PUSH_CONFIG } from './push-config.js?v=V1_10_0';
+import { ReminderManager, reminderErrorMessage } from './reminder-manager.js?v=V1_10_0';
+import { StudyStreakManager, STUDY_ACTIVITY_TYPES, STUDY_DAYS_CSV_HEADER, mergeStudyDays, dateKeyFor } from './study-streak.js?v=V1_10_0';
+import { JAPANESE_DEFAULTS, KanaProgressManager, buildKanaProgress, mergeHandwritingHistory, normalizeJapaneseAnswer, normalizeJapaneseWord, resolveWritingLayout } from './japanese-learning.js?v=V1_10_0';
+import { BASIC_KANA, MIXED_KANA_COUNTS, buildMixedKanaPractice, mixedKanaPool, normalizeMixedPractice, KANA_REPEAT_OPTIONS, KANA_ROWS, kanaRowLabel, kanaRowGroupHeading, buildRepeatedKanaPractice, getKanaSet } from './kana-data.js?v=V1_10_0';
+import { HandwritingEngine } from './handwriting-engine.js?v=V1_10_0';
+import { DAILY_LEARNING_SOURCES, LEARNING_KANA_ROWS, dailyLearningSignature, normalizeDailyLearningPreferences, normalizeDailyVocabulary, parseDailyVocabularyResponse, parseGeneratedSentenceResponse, selectedLearningRowLabel, selectedLearningRows, selectedLearningPreferenceLabel, kanaToRomaji, katakanaToHiragana, hiraganaToKatakana, splitTargetMatches, validateGeneratedSentence, validateStoredGeneratedSentence } from './daily-learning.js?v=V1_10_0';
+import { KANA_READING_ACCURACY_TARGET, KanaReadingProgressManager, checkKanaReadingAnswer } from './kana-reading.js?v=V1_10_0';
+import { makeSpellingPool, matchesSpelling, spellingCells, WordReadingProgressManager, summarizeWordReadings, WORD_READING_COUNTS, normalizeWordReadingPreferences, makeWordReadingPool, buildWordReadingQuestions, checkWordReadingAnswer } from './word-reading.js?v=V1_10_0';
 
 // ===========================
-// 日本語練習 PWA - app.js V1_9_0
-// V1.9.0：拗音音節與單詞讀音練習
+// 日本語練習 PWA - app.js V1_10_0
+// V1.10.0：拗音音節與單詞讀音練習
 // ===========================
 
 const ViewWork = new ViewWorkManager();
-const APP_VERSION = 'V1_9_0';
-const APP_DISPLAY_VERSION = 'V1.9.0';
-const APP_CACHE_VERSION = 'Japanese-PWA-V1_9_0';
+const APP_VERSION = 'V1_10_0';
+const APP_DISPLAY_VERSION = 'V1.10.0';
+const APP_CACHE_VERSION = 'Japanese-PWA-V1_10_0';
 const canActivateAppUpdate = () => canUpdateApp({
   document, router: Router, storage: AppStorage,
   cloudBusy: settingsVaultBusy || ViewWork.busy || BackgroundJobs.busy || !!GDrive._streakSyncPromise || !!GDrive._restoreInProgress || !!GDrive._uploadInProgress ||
@@ -45,7 +46,7 @@ const canActivateAppUpdate = () => canUpdateApp({
 const AppUpdater = new VersionManager({
   currentVersion: APP_VERSION,
   displayVersion: APP_DISPLAY_VERSION,
-  currentBuild: 2026122701,
+  currentBuild: 2027010101,
   cachePrefix: 'Japanese-PWA-',
   versionUrl: './version.json',
   storage: AppStorage,
@@ -989,10 +990,10 @@ const DB = {
   },
   getLastPracticeMode() {
     const saved = AppStorage.getItem('lastPracticeMode') || 'quiz';
-    return ['quiz', 'kana', 'kanaReading', 'similarKana', 'yoon', 'wordReading', 'essay', 'reading', 'aiask'].includes(saved) ? saved : 'quiz';
+    return ['quiz', 'kana', 'kanaReading', 'hiraganaChart', 'katakanaChart', 'similarKana', 'yoon', 'wordReading', 'essay', 'reading', 'aiask'].includes(saved) ? saved : 'quiz';
   },
   saveLastPracticeMode(mode) {
-    const value = ['quiz', 'kana', 'kanaReading', 'similarKana', 'yoon', 'wordReading', 'essay', 'reading', 'aiask'].includes(mode) ? mode : 'quiz';
+    const value = ['quiz', 'kana', 'kanaReading', 'hiraganaChart', 'katakanaChart', 'similarKana', 'yoon', 'wordReading', 'essay', 'reading', 'aiask'].includes(mode) ? mode : 'quiz';
     AppStorage.setItem('lastPracticeMode', value);
     return value;
   },
@@ -2714,11 +2715,12 @@ const Router = {
     ViewWork.cancel();
     if (this.currentView === 'practice') Views.practice?.cleanupQuiz?.();
     if (this.currentView === 'kanaReadingPractice' || document.getElementById('kana-reading-answer')) Views.kanaReadingPractice?.cleanup?.();
+    Views.kanaChart?.cleanup?.();
     Views.similarKanaPractice?.cleanup?.();
     if (document.querySelector('.yoon-session') || this.currentView === 'yoonPractice') Views.yoonPractice?.cleanup?.();
     if (this.currentView === 'wordReadingPractice' || document.getElementById('word-reading-answer')) Views.wordReadingPractice?.cleanup?.();
     if (this.currentView === 'kanaPractice' || this.handwritingActive || document.documentElement.classList.contains('kana-view-active')) Views.kanaPractice?.cleanup?.();
-    const activeNavView = ['practice', 'kanaPractice', 'kanaReadingPractice', 'similarKanaPractice', 'yoonPractice', 'wordReadingPractice', 'essay', 'readingQuiz', 'aiAsk'].includes(view) ? 'practice' : view;
+    const activeNavView = ['practice', 'kanaPractice', 'kanaReadingPractice', 'kanaChart', 'similarKanaPractice', 'yoonPractice', 'wordReadingPractice', 'essay', 'readingQuiz', 'aiAsk'].includes(view) ? 'practice' : view;
     document.querySelectorAll('.nav-btn').forEach(btn => {
       const active = btn.dataset.view === activeNavView;
       btn.classList.toggle('active', active);
@@ -2767,12 +2769,13 @@ Views.home = {
     const modeLabel = fallbackReading || lastMode === 'kanaReading'
       ? ({weak:'五十音弱項',mixed:'五十音混合讀音'}[DB.getKanaReadingPreferences().questionMode] || modeNames.kanaReading)
       : modeNames[lastMode];
+    const startLabel = ['hiraganaChart', 'katakanaChart'].includes(lastMode) ? '開啟' : '開始練習';
     const dailyPreferences = DB.getDailyLearningPreferences();
     const levelLearning = dailyPreferences.source === DAILY_LEARNING_SOURCES.LEVEL;
     container.innerHTML = `
       <div class="home-dashboard">
         <header class="home-brand">
-          <div class="home-brand-name"><img src="icon-192.png?v=V1_9_0" width="40" height="40" alt=""><h1>日文練習</h1></div>
+          <div class="home-brand-name"><img src="icon-192.png?v=V1_10_0" width="40" height="40" alt=""><h1>日文練習</h1></div>
           <button type="button" class="home-account" data-nav="settings" aria-label="開啟帳號與設定">${uiIcon('settings')}<small>${APP_DISPLAY_VERSION}</small></button>
         </header>
         <section class="study-streak-card" aria-labelledby="study-streak-title">
@@ -2788,13 +2791,14 @@ Views.home = {
             <div><span>累積練習</span><strong id="streak-total-days">${streak.totalDays}</strong><small>天</small></div>
           </div>
           <div class="study-week" id="study-week" role="group" aria-label="本週練習紀錄"></div>
-          <button type="button" class="journal-start" data-nav="${fallbackReading ? 'kanaReadingPractice' : 'practice'}">開始練習 · ${modeLabel} <span aria-hidden="true">→</span></button>
+          <button type="button" class="journal-start" data-nav="${fallbackReading ? 'kanaReadingPractice' : 'practice'}">${startLabel} · ${modeLabel} <span aria-hidden="true">→</span></button>
         </section>
         <section class="home-practice-links" aria-labelledby="quick-title">
           <h2 id="quick-title">練習捷徑</h2>
           <div class="home-menu-grid">
             <button type="button" class="menu-card" data-nav="kanaPractice"><span class="menu-glyph" lang="ja" aria-hidden="true">あ</span><span><strong>五十音手寫</strong><small>看字形，練筆順</small></span></button>
             <button type="button" class="menu-card" data-nav="kanaReadingPractice"><span class="menu-glyph" lang="ja" aria-hidden="true">カ</span><span><strong>五十音讀音</strong><small>看假名，輸入拼音</small></span></button>
+            <button type="button" class="menu-card" data-nav="kanaChart"><span class="menu-glyph" lang="ja" aria-hidden="true">五</span><span><strong>五十音總表</strong><small>查平假名、片假名與發音</small></span></button>
             <button type="button" class="menu-card" data-nav="yoonPractice"><span class="menu-glyph" lang="ja" aria-hidden="true">ゃ</span><span><strong>拗音練習</strong><small>小ゃ、ゅ、ょ的合讀</small></span></button>
             <button type="button" class="menu-card" data-nav="similarKanaPractice"><span class="menu-glyph" lang="ja" aria-hidden="true">ツ</span><span><strong>相似字形</strong><small>辨認易混淆的假名</small></span></button>
             <button type="button" class="menu-card" data-nav="wordReadingPractice"><span class="menu-glyph" lang="ja" aria-hidden="true">語</span><span><strong>單詞讀音</strong><small>看單詞，輸入拼音</small></span></button>
@@ -3334,6 +3338,10 @@ function renderPracticeModeSelector(currentMode = 'quiz') {
         <option value="quiz" ${isQuiz ? 'selected' : ''}>單字拼寫</option>
         <option value="kana" ${isKana ? 'selected' : ''}>五十音手寫</option>
         <option value="kanaReading" ${isKanaReading ? 'selected' : ''}>五十音讀音</option>
+        <optgroup label="五十音總表">
+          <option value="hiraganaChart" ${currentMode === 'hiraganaChart' ? 'selected' : ''}>平假名總表</option>
+          <option value="katakanaChart" ${currentMode === 'katakanaChart' ? 'selected' : ''}>片假名總表</option>
+        </optgroup>
         <option value="yoon" ${currentMode === 'yoon' ? 'selected' : ''}>拗音練習（ゃ・ゅ・ょ）</option>
         <option value="similarKana" ${currentMode === 'similarKana' ? 'selected' : ''}>相似字形讀音</option>
         <option value="wordReading" ${isWordReading ? 'selected' : ''}>單詞讀音</option>
@@ -3347,6 +3355,9 @@ function renderPracticeModeSelector(currentMode = 'quiz') {
 function renderPracticeModeInContainer(container, mode) {
   if (mode === 'kana') Views.kanaPractice.render(container);
   else if (mode === 'kanaReading') Views.kanaReadingPractice.render(container);
+  else if (mode === 'hiraganaChart' || mode === 'katakanaChart') {
+    Views.kanaChart.render(container, {script: mode === 'katakanaChart' ? 'katakana' : 'hiragana'});
+  }
   else if (mode === 'yoon') Views.yoonPractice.render(container);
   else if (mode === 'similarKana') Views.similarKanaPractice.render(container);
   else if (mode === 'wordReading') Views.wordReadingPractice.render(container);
@@ -3359,10 +3370,11 @@ function renderPracticeModeInContainer(container, mode) {
 function bindPracticeModeSelector(container, currentMode = 'quiz') {
   const selector = container.querySelector('#practice-mode-select');
   if (!selector) return;
+  selector.dataset.currentMode = currentMode;
   selector.addEventListener('change', (e) => {
     const mode = e.target.value;
-    if (mode === currentMode) return;
-    selector.value = currentMode;
+    if (mode === selector.dataset.currentMode) return;
+    selector.value = selector.dataset.currentMode;
     Router.requestLeave(() => {
     DB.saveLastPracticeMode(mode);
     Router.essayActive = false;
@@ -3370,6 +3382,7 @@ function bindPracticeModeSelector(container, currentMode = 'quiz') {
     Router.handwritingActive = false;
     Views.kanaPractice?.cleanup?.();
     Views.kanaReadingPractice?.cleanup?.();
+    Views.kanaChart?.cleanup?.();
     Views.similarKanaPractice?.cleanup?.();
     Views.wordReadingPractice?.cleanup?.();
     Views.yoonPractice?.cleanup?.();
@@ -3377,6 +3390,51 @@ function bindPracticeModeSelector(container, currentMode = 'quiz') {
     });
   });
 }
+
+Views.kanaChart = {
+  section: 'basic',
+  clips: null,
+  dispose: null,
+
+  cleanup() {
+    this.dispose?.();
+    this.dispose = null;
+  },
+
+  render(container, options = {}) {
+    this.cleanup();
+    const script = options.script || (DB.getLastPracticeMode() === 'katakanaChart' ? 'katakana' : 'hiragana');
+    const mode = script + 'Chart';
+    container.innerHTML = `<div class="kana-chart-page">${renderPracticeModeSelector(mode)}
+      <section class="kana-chart" aria-label="五十音總表"><p role="status">載入五十音總表中…</p></section></div>`;
+    bindPracticeModeSelector(container, mode);
+    const root = container.querySelector('.kana-chart');
+    const mount = clips => {
+      if (!root.isConnected) return;
+      this.dispose = mountKanaChart(root, {
+        script, section:this.section, clips,
+        speak: value => TTS.speak(value, 0.70, {force:true}),
+        stopSpeech: () => TTS.stop(),
+        prepareAudio() {
+          TTS.stop();
+          Sound._configureAudioSession();
+        },
+        onScriptChange: next => {
+          const selector = container.querySelector('#practice-mode-select');
+          const nextMode = next + 'Chart';
+          selector.value = selector.dataset.currentMode = nextMode;
+          DB.saveLastPracticeMode(nextMode);
+        },
+        onSectionChange: next => { this.section = next; }
+      });
+    };
+    if (this.clips) mount(this.clips);
+    else import('./kana-pronunciations.js?v=V1_10_0').then(
+      module => { this.clips = module.default; mount(this.clips); },
+      () => mount(null)
+    );
+  }
+};
 
 // ===========================
 // PRACTICE VIEW
